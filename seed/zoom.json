@@ -1,0 +1,233 @@
+{
+ "slug": "zoom",
+ "app_name": "Zoom",
+ "provider_domain": "zoom.us",
+ "status": "guide",
+ "status_note": "Zoom supports standard OAuth 2.0 Authorization Code flow for General Apps (user/admin authorization) as well as Server-to-Server OAuth (account credentials grant type) for backend integrations.",
+ "candidates": [],
+ "summary": "Zoom offers two primary OAuth pathways: General OAuth Apps using standard OAuth 2.0 authorization code grant to access user or account data with user/admin consent, and Server-to-Server OAuth Apps using account credentials (grant_type=account_credentials) for direct backend-to-backend access without user interaction.",
+ "managed_oauth": {
+  "text": "Zoom is not listed in the Composio managed authentication directory page text.",
+  "label": "unverified",
+  "source_url": "https://docs.composio.dev/toolkits/managed-auth"
+ },
+ "paths": [
+  {
+   "id": "general_oauth",
+   "name": "General OAuth App (Authorization Code Flow)",
+   "difficulty": "medium",
+   "difficulty_reason": "Requires registering an app on Zoom App Marketplace, setting redirect URIs, configuring granular scopes, and handling 1-hour access token expiration with refresh tokens.",
+   "setup_effort": {
+    "text": "20 minutes",
+    "label": "estimated",
+    "note": "Estimated developer effort to register the app, configure OAuth redirect URLs, and set up scope requests."
+   },
+   "approval_wait": {
+    "text": "Not published",
+    "label": "unverified"
+   },
+   "requirements": [
+    {
+     "text": "A Zoom account with owner, admin, or 'Zoom for developers' role permissions.",
+     "label": "documented",
+     "source_url": "https://developers.zoom.us/docs/integrations/create"
+    },
+    {
+     "text": "A valid OAuth redirect URI and domain allow list configured in the Zoom App Marketplace.",
+     "label": "documented",
+     "source_url": "https://developers.zoom.us/docs/integrations/create"
+    }
+   ]
+  },
+  {
+   "id": "s2s_oauth",
+   "name": "Server-to-Server OAuth App",
+   "difficulty": "easy",
+   "difficulty_reason": "Uses two-legged OAuth with account credentials (account_id, client_id, client_secret) and requires no user consent redirect flow.",
+   "setup_effort": {
+    "text": "10 minutes",
+    "label": "estimated",
+    "note": "Estimated developer effort to create an S2S app in the developer portal and configure account credentials."
+   },
+   "approval_wait": {
+    "text": "Not published",
+    "label": "unverified"
+   },
+   "requirements": [
+    {
+     "text": "Zoom account owner or admin permissions to create and manage Server-to-Server OAuth apps.",
+     "label": "documented",
+     "source_url": "https://developers.zoom.us/docs/internal-apps/create"
+    },
+    {
+     "text": "Zoom Account ID, Client ID, and Client Secret.",
+     "label": "documented",
+     "source_url": "https://developers.zoom.us/docs/internal-apps/s2s-oauth"
+    }
+   ]
+  }
+ ],
+ "before_you_start": [
+  {
+   "text": "Ensure your Zoom user account has owner, admin, or the 'Zoom for developers' role assigned under User Management > Roles > Role Settings > Advanced Features.",
+   "label": "documented",
+   "source_url": "https://developers.zoom.us/docs/integrations/create"
+  },
+  {
+   "text": "Determine whether you need user-level consent (General App) or account-level automated background access (Server-to-Server OAuth App).",
+   "label": "documented",
+   "source_url": "https://developers.zoom.us/docs/integrations/oauth"
+  }
+ ],
+ "register": [
+  {
+   "text": "Sign in to the Zoom App Marketplace (marketplace.zoom.us) and click Develop > Build an app.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://developers.zoom.us/docs/integrations/create"
+  },
+  {
+   "text": "Choose 'General app' (for user authorization code flow) or 'Server-to-Server OAuth app' (for direct backend access) and click Create.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://developers.zoom.us/docs/integrations/create"
+  },
+  {
+   "text": "Under Basic Info, retrieve the Client ID and Client Secret.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://developers.zoom.us/docs/integrations/create"
+  },
+  {
+   "text": "For General Apps, configure the OAuth Redirect URL (e.g., https://your-app.com/api/auth/callback/zoom) and populate the OAuth Allow Lists.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://developers.zoom.us/docs/integrations/create"
+  },
+  {
+   "text": "Under Scopes, click Add Scopes and select the required granular scopes (e.g., meeting:read, user:read).",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://developers.zoom.us/docs/integrations/oauth-scopes-overview"
+  }
+ ],
+ "first_connection": [
+  {
+   "text": "For General App: Redirect the user to https://zoom.us/oauth/authorize?response_type=code&client_id={CLIENT_ID}&redirect_uri={REDIRECT_URI}.",
+   "who": "agent",
+   "label": "documented",
+   "source_url": "https://developers.zoom.us/docs/integrations/oauth"
+  },
+  {
+   "text": "Exchange the received authorization code by making a POST request to https://zoom.us/oauth/token with header 'Authorization: Basic Base64(client_id:client_secret)' and body parameters grant_type=authorization_code, code={CODE}, and redirect_uri={REDIRECT_URI}.",
+   "who": "agent",
+   "label": "documented",
+   "source_url": "https://developers.zoom.us/docs/integrations/oauth"
+  },
+  {
+   "text": "For Server-to-Server App: Send a POST request to https://zoom.us/oauth/token with header 'Authorization: Basic Base64(client_id:client_secret)' and body grant_type=account_credentials&account_id={ACCOUNT_ID}.",
+   "who": "agent",
+   "label": "documented",
+   "source_url": "https://developers.zoom.us/docs/internal-apps/s2s-oauth"
+  },
+  {
+   "text": "Store the returned access_token and use it as a Bearer token in the Authorization header for API requests to https://api.zoom.us/v2/.",
+   "who": "agent",
+   "label": "documented",
+   "source_url": "https://developers.zoom.us/docs/internal-apps/s2s-oauth"
+  }
+ ],
+ "production": [
+  {
+   "text": "Unpublished General OAuth apps are limited to users within the developer's own Zoom account/organization for testing.",
+   "label": "unverified",
+   "source_url": "https://devforum.zoom.us/t/questions-about-oauth-app-testing-production-verification-and-transcript-access/134167/2",
+   "note": "Source (devforum.zoom.us) is not the provider's own page, so this is not treated as documented."
+  },
+  {
+   "text": "To allow external Zoom users outside your account to authorize your app, submit your application for Zoom App Marketplace review and verification.",
+   "label": "unverified",
+   "source_url": "https://devforum.zoom.us/t/questions-about-oauth-app-testing-production-verification-and-transcript-access/134167/2",
+   "note": "Source (devforum.zoom.us) is not the provider's own page, so this is not treated as documented."
+  }
+ ],
+ "stuck": [
+  {
+   "text": "If receiving 'Invalid authorization code', note that authorization codes are single-use and expire quickly. Ensure code exchange happens immediately upon redirect.",
+   "label": "unverified",
+   "source_url": "https://devforum.zoom.us/t/always-create-new-oauth-app-for-access-token/47839",
+   "note": "Source (devforum.zoom.us) is not the provider's own page, so this is not treated as documented."
+  },
+  {
+   "text": "Access tokens expire after 3600 seconds (1 hour). For General OAuth, use the refresh token; for Server-to-Server OAuth, request a new token using account_credentials.",
+   "label": "documented",
+   "source_url": "https://developers.zoom.us/docs/internal-apps/s2s-oauth"
+  }
+ ],
+ "agent_assets": [
+  {
+   "title": "OAuth Configuration Block",
+   "kind": "config",
+   "content": "ZOOM_CLIENT_ID=\"YOUR_ZOOM_CLIENT_ID\"\nZOOM_CLIENT_SECRET=\"YOUR_ZOOM_CLIENT_SECRET\"\nZOOM_ACCOUNT_ID=\"YOUR_ZOOM_ACCOUNT_ID\"\nZOOM_REDIRECT_URI=\"https://your-app.com/api/auth/callback/zoom\"\nZOOM_AUTHORIZE_URL=\"https://zoom.us/oauth/authorize\"\nZOOM_TOKEN_URL=\"https://zoom.us/oauth/token\""
+  },
+  {
+   "title": "Scope Justification Statement",
+   "kind": "justification",
+   "content": "This integration requests meeting:read and user:read granular scopes to sync meeting schedules and retrieve user account profiles to display upcoming meetings inside our workspace interface."
+  },
+  {
+   "title": "Developer Support Email Draft",
+   "kind": "support_email",
+   "content": "To: marketplace-support@zoom.us\nSubject: Assistance with OAuth App Setup / Verification\n\nHello Zoom Developer Support Team,\n\nWe are building an integration with the Zoom API using OAuth 2.0 (App ID: YOUR_APP_ID).\n\nWe are experiencing an issue regarding authorization token generation / Marketplace verification review. Could you please assist us in checking our account configuration and app review status?\n\nThank you,\nDeveloper Team"
+  }
+ ],
+ "investigation": {
+  "pages_visited": [
+   {
+    "url": "https://developers.zoom.us/docs/zoom-apps/authentication",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://developers.zoom.us/docs/internal-apps/s2s-oauth",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://developers.zoom.us/docs/integrations/oauth",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://developers.zoom.us/docs/integrations/oauth-scopes-overview",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://developers.zoom.us/docs/integrations/create",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://developers.zoom.us/docs/internal-apps/create",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://devforum.zoom.us/t/always-create-new-oauth-app-for-access-token/47839",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://devforum.zoom.us/t/questions-about-oauth-app-testing-production-verification-and-transcript-access/134167/2",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://docs.composio.dev/toolkits/managed-auth",
+    "result": "Read (public page)"
+   }
+  ],
+  "tested": [],
+  "blocked_by_login": [],
+  "uncertain": [],
+  "corrections": [
+   "Explicitly reported public page findings only without hands-on verification."
+  ]
+ },
+ "generated_at": "2026-12-04T19:09:47.111Z",
+ "generation_seconds": 69.7,
+ "model": "gemini-3.6-flash"
+}

@@ -19,7 +19,7 @@ npm run dev
 Keys are server-side env vars only. Without BLOB_READ_WRITE_TOKEN, guides are stored in `.guides-local/`. Library guides ship in `seed/`.
 
 ## How it works
-Tavily search for official developer docs, fetch up to 8 to 9 pages (capped at 9,000 characters each), check Composio's managed OAuth directory page, draft with `gemini-3.6-flash`, then a second audit pass (`gemini-3.5-flash-lite`) removes or downgrades claims no fetched page supports. Code then enforces the rules the model can get wrong: labels must match a fetched source URL, "estimated" is blocked for approval waits, unknown apps return a "not found" guide.
+First resolve the provider's official developer domain (one cheap search, then a small model picks a host that must appear in the results). Then Tavily search restricted to that domain, falling back to open search if fewer than 4 pages are found. Fetch up to 8 pages (capped at 9,000 characters each), check Composio's managed OAuth directory page, draft with `gemini-3.6-flash`, then a second audit pass (`gemini-3.5-flash-lite`) removes or downgrades claims no fetched page supports. Code then enforces the rules the model can get wrong: labels must match a fetched source URL, "estimated" is blocked for approval waits, unknown apps return a "not found" guide.
 
 ## Key decisions
 - Free stack only: Gemini free tier, Tavily free plan (1,000 credits a month), Vercel Hobby, Vercel Blob free tier. No card anywhere.
@@ -28,23 +28,24 @@ Tavily search for official developer docs, fetch up to 8 to 9 pages (capped at 9
 - Honesty over completeness: "Not published" and "unverified" are valid answers.
 
 ## Measured results (live, Dec 2026)
-| App | Time | Outcome |
-|---|---|---|
-| GitHub | 103s | Guide. Audit removed one non-official source. Registration then tested for real. |
-| Gmail | 50s | Guide. Review wait (3-5 days, 4-6 weeks) comes from Apideck, a third-party page, so it is labelled Unverified, not Documented. |
-| Razorpay | 43s | Guide with two paths (partner dashboard, MCP dynamic registration). |
-| Zoom | 38s | Guide, two paths. One live attempt failed with a generic error, a retry worked (cause not diagnosed). |
-| Notion | 43s | Guide. |
-| HubSpot | 37s | Guide. |
-| Stripe | 43s | Guide. |
-| "asdfqwerty zzzxx" | 27s | Honest "not found" guide. Step labels were too confident; prompt tightened afterward. |
-| `http://localhost:3000/secret` | instant | Rejected by validation. |
+| App | Time | Documented claims (provider-domain sources) | Outcome |
+|---|---|---|---|
+| GitHub | 103s | 21 (docs.github.com) | Guide. Audit removed one non-official source. Registration then tested for real. |
+| Gmail | 60s | 21 (developers.google.com) | Guide. First version found only third-party pages (0 Documented). Fixed by the official-domain step below. |
+| Razorpay | 43s | 15 (razorpay.com and a Razorpay-owned non-prod docs host) | Guide, two paths. |
+| Zoom | 70s | 16 (developers.zoom.us; 3 forum-post claims downgraded) | Guide, two paths. One earlier live attempt failed with a generic error. |
+| Notion | 68s | 20 (developers.notion.com) | Guide. |
+| HubSpot | 73s | 15 (developers.hubspot.com) | Guide. |
+| Stripe, Mercury | 43s, about 40s | not re-audited | Generated live earlier, before the official-domain step. |
+| "asdfqwerty zzzxx" | 27s | n/a | Honest "not found" guide. |
+| `http://localhost:3000/secret` | instant | n/a | Rejected by validation. |
 
 ## What was learned
 - Corrected: the model first output free-text where the schema wanted structured claims, so Gmail failed. A tolerant normalizer fixed it.
 - Corrected: the audit pass removed a non-official source from the GitHub guide.
 - The Composio directory check often returns "not mentioned". Absence from that page proves nothing, so it is always labelled Unverified (enforced in code and in all seeded guides).
 - Audit of labels: all 26 Documented claims in the Gmail guide were downgraded to Unverified because the search returned only third-party pages. Only the GitHub and Razorpay guides keep Documented claims from provider pages.
+- Community forum pages (e.g. devforum.zoom.us) are user posts, so they never earn Documented either.
 - Corrected after review: Gmail's review-time claim and the "not in Composio directory" claims were first labelled Documented. Both are now Unverified.
 - Approval waits are almost never published. Gmail's came only from a third-party page. Other guides say "Not published".
 

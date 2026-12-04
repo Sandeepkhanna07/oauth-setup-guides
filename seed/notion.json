@@ -1,0 +1,217 @@
+{
+ "slug": "notion",
+ "app_name": "Notion",
+ "provider_domain": "developers.notion.com",
+ "status": "guide",
+ "status_note": "Notion supports OAuth 2.0 authorization for both public integrations (installable in any workspace) and scoped integrations (limited to specific workspaces).",
+ "candidates": [],
+ "summary": "Notion supports OAuth 2.0 Authorization Code flow for public and scoped integrations. Integrations are created in the Developer portal, where developers set redirect URIs and capabilities to obtain a Client ID and Client Secret. Users authorize access via Notion's authorization URL and page picker, returning an authorization code that is exchanged for a workspace-specific access token.",
+ "managed_oauth": {
+  "text": "Notion is not listed in the Composio managed authentication catalog.",
+  "label": "unverified",
+  "source_url": "https://docs.composio.dev/toolkits/managed-auth"
+ },
+ "paths": [
+  {
+   "id": "oauth_integration",
+   "name": "Standard OAuth 2.0 Integration (Public or Scoped)",
+   "difficulty": "easy",
+   "difficulty_reason": "Notion provides a clear Developer portal interface to create connections, configure redirect URIs, and obtain OAuth 2.0 credentials for token exchange.",
+   "setup_effort": {
+    "text": "15-30 minutes",
+    "label": "estimated",
+    "note": "Time to set up a connection in the Developer portal and implement the OAuth token exchange."
+   },
+   "approval_wait": {
+    "text": "Not published",
+    "label": "unverified",
+    "note": "Marketplace listing requires a Notion security review, but custom OAuth integrations can be used immediately without review."
+   },
+   "requirements": [
+    {
+     "text": "A Notion account with workspace owner permissions in the development workspace.",
+     "label": "documented",
+     "source_url": "https://developers.notion.com/guides/authorization/overview"
+    },
+    {
+     "text": "Configured Redirect URIs pointing to your application callback endpoint.",
+     "label": "documented",
+     "source_url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+    }
+   ]
+  }
+ ],
+ "before_you_start": [
+  {
+   "text": "OAuth integrations act on behalf of the authorizing user; access tokens are tied to that user and their workspace permissions.",
+   "label": "documented",
+   "source_url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"
+  },
+  {
+   "text": "Choose your installation scope when creating the connection: 'Any workspace' for public integrations or 'Or select 1 or more workspaces' for scoped integrations. Installation scope cannot be changed after creation.",
+   "label": "documented",
+   "source_url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+  },
+  {
+   "text": "The workspace active when creating the integration becomes the permanent development workspace.",
+   "label": "documented",
+   "source_url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+  }
+ ],
+ "register": [
+  {
+   "text": "Navigate to the Developer portal at https://app.notion.com/developers/connections.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+  },
+  {
+   "text": "Select 'New connection', enter a connection name, and choose 'OAuth' under Authentication method.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+  },
+  {
+   "text": "Add your HTTPS Redirect URIs and choose the desired installation scope ('Any workspace' or selected workspaces). Select 'Create connection'.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"
+  },
+  {
+   "text": "On the Configuration tab, choose the capabilities required by your application (e.g., Read content, Update content, Insert content) and copy your OAuth Client ID and OAuth Client Secret.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"
+  }
+ ],
+ "first_connection": [
+  {
+   "text": "Direct the user to Notion's OAuth authorization endpoint: `https://api.notion.com/v1/oauth/authorize?client_id=YOUR_CLIENT_ID&response_type=code&owner=user&redirect_uri=YOUR_REDIRECT_URI`.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://developers.notion.com/guides/authorization/overview"
+  },
+  {
+   "text": "Notion prompts the user to review requested capabilities and use the Notion page picker to grant access to specific pages or databases.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://developers.notion.com/guides/authorization/overview"
+  },
+  {
+   "text": "Upon approval, Notion redirects the user to your redirect URI with a temporary authorization `code` parameter.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://developers.notion.com/guides/authorization/overview"
+  },
+  {
+   "text": "Send a POST request to `https://api.notion.com/v1/oauth/token` with HTTP Basic Authorization header set to `Basic base64(client_id:client_secret)`, `Content-Type: application/json`, and body `{\"grant_type\": \"authorization_code\", \"code\": \"<AUTH_CODE>\", \"redirect_uri\": \"<REDIRECT_URI>\"}`.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://developers.notion.com/reference/create-a-token"
+  },
+  {
+   "text": "Extract and store the `access_token`, `workspace_id`, and `bot_id` returned in the JSON response for subsequent API requests.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://developers.notion.com/reference/create-a-token"
+  }
+ ],
+ "production": [
+  {
+   "text": "Store Client Secrets and Access Tokens securely in environment variables or an encrypted database.",
+   "label": "documented",
+   "source_url": "https://developers.notion.com/guides/authorization/overview"
+  },
+  {
+   "text": "Include the `Authorization: Bearer <access_token>` header and `Notion-Version` header in all REST API requests.",
+   "label": "documented",
+   "source_url": "https://developers.notion.com/guides/authorization/overview"
+  },
+  {
+   "text": "Public integrations listing on the Notion Marketplace requires submitting the integration for a security review.",
+   "label": "documented",
+   "source_url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"
+  }
+ ],
+ "stuck": [
+  {
+   "text": "If code exchange returns HTTP 401 invalid_client, verify that the Authorization header contains correctly formatted Basic Auth with base64-encoded `client_id:client_secret`.",
+   "label": "documented",
+   "source_url": "https://developers.notion.com/reference/create-a-token"
+  },
+  {
+   "text": "If API calls return errors for missing pages, verify that the user explicitly selected those pages in the Notion page picker during authorization.",
+   "label": "documented",
+   "source_url": "https://developers.notion.com/guides/connections-and-tokens/overview"
+  },
+  {
+   "text": "If you need to change your integration from scoped to public, you must create a new connection, as installation scope cannot be modified after creation.",
+   "label": "documented",
+   "source_url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+  }
+ ],
+ "agent_assets": [
+  {
+   "title": "OAuth Configuration Block",
+   "kind": "config",
+   "content": "NOTION_CLIENT_ID=\"your_notion_client_id\"\nNOTION_CLIENT_SECRET=\"your_notion_client_secret\"\nNOTION_REDIRECT_URI=\"https://your-app.com/api/auth/callback/notion\"\nNOTION_AUTH_URL=\"https://api.notion.com/v1/oauth/authorize?client_id=${NOTION_CLIENT_ID}&response_type=code&owner=user&redirect_uri=${encodeURIComponent(NOTION_REDIRECT_URI)}\"\nNOTION_TOKEN_URL=\"https://api.notion.com/v1/oauth/token\""
+  },
+  {
+   "title": "Capability Justification Statement",
+   "kind": "justification",
+   "content": "Our integration requests Read, Update, and Insert capabilities in Notion to sync tasks and documentation seamlessly between your workflow tools and your selected Notion pages."
+  },
+  {
+   "title": "Notion API Support Request Template",
+   "kind": "support_email",
+   "content": "Subject: OAuth Integration Issue - [Integration Name]\n\nHello Notion Developer Support,\n\nWe are building an OAuth integration (Client ID: [YOUR_CLIENT_ID]) and encountered an issue during the OAuth flow.\n\nIssue details:\n- Authorization Endpoint: https://api.notion.com/v1/oauth/authorize\n- Token Endpoint: https://api.notion.com/v1/oauth/token\n- Error Response / Code: [INSERT_ERROR_CODE]\n- Step where error occurred: [Authorization Prompt / Token Exchange]\n\nCould you please help us resolve this issue?\n\nThank you,\n[Your Name]"
+  }
+ ],
+ "investigation": {
+  "pages_visited": [
+   {
+    "url": "https://developers.notion.com/workers/guides/oauth",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://developers.notion.com/guides/authorization/overview",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://developers.notion.com/reference/create-a-token",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://developers.notion.com/guides/connections-and-tokens/overview",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://developers.notion.com/reference/admin/scopes",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://developers.notion.com/guides/mcp/build-mcp-client",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://docs.composio.dev/toolkits/managed-auth",
+    "result": "Read (public page)"
+   }
+  ],
+  "tested": [],
+  "blocked_by_login": [],
+  "uncertain": [],
+  "corrections": []
+ },
+ "generated_at": "2026-12-04T19:07:24.765Z",
+ "generation_seconds": 67.7,
+ "model": "gemini-3.6-flash"
+}

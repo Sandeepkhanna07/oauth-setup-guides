@@ -12,6 +12,7 @@ export function isOfficial(sourceUrl: string | undefined, providerDomain: string
   if (!sourceUrl || !providerDomain) return false;
   try {
     const host = new URL(sourceUrl).hostname;
+    if (/^(devforum|community|forum|forums|discuss|answers|ideas)\./i.test(host)) return false; // user-generated posts
     const prov = providerDomain.includes("://") ? new URL(providerDomain).hostname : providerDomain;
     return sld(host) === sld(prov);
   } catch { return false; }

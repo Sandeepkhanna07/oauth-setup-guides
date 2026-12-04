@@ -1,0 +1,213 @@
+{
+ "slug": "hubspot",
+ "app_name": "HubSpot",
+ "provider_domain": "developers.hubspot.com",
+ "status": "guide",
+ "status_note": "HubSpot supports standard OAuth 2.0 Authorization Code Grant authentication for multi-account applications and Marketplace integrations.",
+ "candidates": [],
+ "summary": "HubSpot uses OAuth 2.0 Authorization Code Grant for applications installed across multiple HubSpot accounts or listed on the HubSpot Marketplace. Developers create apps via the HubSpot CLI (`hs project create`), configure scopes and redirect URLs in `app-hsmeta.json`, obtain Client ID and Client Secret, send users to HubSpot's authorization endpoint, and exchange the authorization code for access and refresh tokens.",
+ "managed_oauth": {
+  "text": "HubSpot is not mentioned in the provided Composio managed auth directory page.",
+  "label": "unverified",
+  "source_url": "https://docs.composio.dev/toolkits/managed-auth"
+ },
+ "paths": [
+  {
+   "id": "oauth_authorization_code",
+   "name": "HubSpot OAuth 2.0 Authorization Code Flow",
+   "difficulty": "medium",
+   "difficulty_reason": "Requires creating a developer app via HubSpot CLI, configuring redirect URLs and scopes in configuration files, and setting up an OAuth token handling backend server.",
+   "setup_effort": {
+    "text": "15 to 30 minutes to set up app configuration, redirect URI, and OAuth backend token exchange endpoint.",
+    "label": "estimated"
+   },
+   "approval_wait": {
+    "text": "Not published",
+    "label": "unverified"
+   },
+   "requirements": [
+    {
+     "text": "A HubSpot Developer Account.",
+     "label": "documented",
+     "source_url": "https://developers.hubspot.com/docs/apps/legacy-apps/authentication/oauth-quickstart-guide"
+    },
+    {
+     "text": "Users installing apps in their HubSpot account must either be a Super Admin or have HubSpot Marketplace Access permissions.",
+     "label": "documented",
+     "source_url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth"
+    }
+   ]
+  }
+ ],
+ "before_you_start": [
+  {
+   "text": "You need a HubSpot Developer Account to create public and multi-account OAuth apps.",
+   "label": "documented",
+   "source_url": "https://developers.hubspot.com/docs/apps/legacy-apps/authentication/oauth-quickstart-guide"
+  },
+  {
+   "text": "A test account or existing HubSpot account is required to test installing your app.",
+   "label": "documented",
+   "source_url": "https://developers.hubspot.com/docs/apps/legacy-apps/authentication/oauth-quickstart-guide"
+  },
+  {
+   "text": "Users installing apps in their HubSpot account must either be a Super Admin or have HubSpot Marketplace Access permissions.",
+   "label": "documented",
+   "source_url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth"
+  }
+ ],
+ "register": [
+  {
+   "text": "Install and authenticate the HubSpot CLI (`hs account auth`) or log in to your developer account.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app"
+  },
+  {
+   "text": "Create a new app project using `hs project create` and select 'App' as the base content, choosing OAuth as the authentication type.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app"
+  },
+  {
+   "text": "Configure `redirectUrls`, `requiredScopes`, `optionalScopes`, and `conditionallyRequiredScopes` in your app's `app-hsmeta.json` configuration file.",
+   "who": "agent",
+   "label": "documented",
+   "source_url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app"
+  },
+  {
+   "text": "Retrieve your Client ID and Client Secret from the Auth section of your app settings in your developer account.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth"
+  }
+ ],
+ "first_connection": [
+  {
+   "text": "Build the OAuth authorization URL using `https://app.hubspot.com/oauth/authorize` with query parameters: `client_id`, `redirect_uri`, `scope` (space-separated list of required scopes), and optional parameters `optional_scope` and `state`.",
+   "who": "you",
+   "label": "unverified"
+  },
+  {
+   "text": "Redirect the user to the constructed authorization URL where they select their HubSpot account and approve requested permissions.",
+   "who": "you",
+   "label": "unverified"
+  },
+  {
+   "text": "After consent, HubSpot redirects the user to your `redirect_uri` with a `code` query parameter (e.g. `https://example.com/?code=xxxx`).",
+   "who": "you",
+   "label": "unverified"
+  },
+  {
+   "text": "Make a POST request to `https://api.hubapi.com/oauth/v3/token` with `grant_type=authorization_code`, `client_id`, `client_secret`, `redirect_uri`, and `code` encoded as `application/x-www-form-urlencoded`.",
+   "who": "you",
+   "label": "unverified"
+  },
+  {
+   "text": "Pass the received `access_token` in HTTP requests using the `Authorization: Bearer <access_token>` header. Store `refresh_token` securely to request new access tokens when they expire.",
+   "who": "you",
+   "label": "unverified"
+  }
+ ],
+ "production": [
+  {
+   "text": "Production redirect URIs must use HTTPS. Plain HTTP is only permitted when testing on `localhost`.",
+   "label": "documented",
+   "source_url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth"
+  },
+  {
+   "text": "Redirect URIs must use a domain name; IP addresses are not supported.",
+   "label": "documented",
+   "source_url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth"
+  },
+  {
+   "text": "Your app must have at least three active, unique installs in unaffiliated production accounts with OAuth activity in the past 30 days.",
+   "label": "documented",
+   "source_url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements"
+  }
+ ],
+ "stuck": [
+  {
+   "text": "If a user sees a permissions error page during installation, they lack required permissions in their account and a Super Admin must perform the installation.",
+   "label": "documented",
+   "source_url": "https://developers.hubspot.com/docs/apps/legacy-apps/authentication/oauth-quickstart-guide"
+  },
+  {
+   "text": "Your app will not appear as a Connected App in a user's account unless you generate the refresh token and initial access token.",
+   "label": "documented",
+   "source_url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth"
+  },
+  {
+   "text": "All required scopes configured in your app settings must be present in the `scope` parameter of the authorization URL, otherwise authorization fails.",
+   "label": "documented",
+   "source_url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth"
+  }
+ ],
+ "agent_assets": [
+  {
+   "title": "App Configuration Example (app-hsmeta.json)",
+   "kind": "config",
+   "content": "{\n  \"uid\": \"my_hubspot_oauth_app\",\n  \"type\": \"app\",\n  \"config\": {\n    \"name\": \"My Integration App\",\n    \"description\": \"Integrates external tools with HubSpot CRM.\",\n    \"distribution\": \"marketplace\",\n    \"auth\": {\n      \"type\": \"oauth\",\n      \"redirectUrls\": [\n        \"https://your-domain.com/oauth/callback\"\n      ],\n      \"requiredScopes\": [\n        \"crm.objects.contacts.read\",\n        \"crm.objects.contacts.write\"\n      ],\n      \"optionalScopes\": [],\n      \"conditionallyRequiredScopes\": []\n    }\n  }\n}"
+  },
+  {
+   "title": "Scope Justification Paragraph",
+   "kind": "justification",
+   "content": "Our integration requires access to read and write contact records (`crm.objects.contacts.read` and `crm.objects.contacts.write`) in order to synchronize customer profiles between your HubSpot CRM and our platform in real time."
+  },
+  {
+   "title": "Developer Support Email Draft",
+   "kind": "support_email",
+   "content": "To: support@hubspot.com\nSubject: Assistance with OAuth Application Configuration (App ID: YOUR_APP_ID)\n\nHello HubSpot Developer Support,\n\nWe are configuring our OAuth 2.0 app for HubSpot integration. We have set up our Client ID and redirect URIs in our developer account, but we need assistance verifying our scope permissions and OAuth token exchange callback behavior.\n\nApp UID / ID: YOUR_APP_ID\nConfigured Redirect URI: https://your-domain.com/oauth/callback\n\nCould you please help inspect our application settings or review any active installation log errors?\n\nThank you,\nDeveloper Team"
+  }
+ ],
+ "investigation": {
+  "pages_visited": [
+   {
+    "url": "https://developers.hubspot.com/docs/apps/legacy-apps/authentication/working-with-oauth",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://developers.hubspot.com/docs/apps/legacy-apps/authentication/oauth-quickstart-guide",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/overview",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://developers.hubspot.com/docs/apps/legacy-apps/authentication/scopes",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/scopes",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://docs.composio.dev/toolkits/managed-auth",
+    "result": "Read (public page)"
+   }
+  ],
+  "tested": [],
+  "blocked_by_login": [],
+  "uncertain": [],
+  "corrections": [
+   "Updated token endpoint URL in first connection step to match official /oauth/v3/token path from the working-with-oauth documentation.",
+   "Adjusted source URLs to point to valid official documentation pages provided in the prompt context."
+  ]
+ },
+ "generated_at": "2026-12-04T19:08:37.341Z",
+ "generation_seconds": 72.6,
+ "model": "gemini-3.6-flash"
+}

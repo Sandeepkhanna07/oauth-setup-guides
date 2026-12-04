@@ -73,6 +73,24 @@ async function llmJson(system: string, prompt: string, first = MODEL): Promise<a
 
 const wrap = (pages: Page[]) => pages.map((p) => `<page url="${p.url}">\n${p.text}\n</page>`).join("\n");
 
+// Step 1: find the provider's official developer domain from a cheap first search, so the real
+// research can be limited to it. The domain must appear among the result URLs we saw.
+async function resolveOfficial(q: string): Promise<string[]> {
+  try {
+    const r = await tavily("search", { query: `${q} official developer documentation OAuth`, max_results: 8, search_depth: "basic" });
+    const rows = (r.results ?? []).map((x: any) => ({ url: String(x.url), title: String(x.title ?? "").slice(0, 100) }));
+    const hosts = new Set<string>();
+    for (const x of rows) { try { hosts.add(new URL(x.url).hostname); } catch {} }
+    if (!hosts.size) return [];
+    const out = await llmJson(
+      'You pick the official developer documentation host(s) of the company that owns the named product. Answer only from the given search results. Respond as JSON {"domains": string[]} with at most 2 hostnames taken verbatim from the list, or [] if none is clearly the owner\'s own site. Third-party tutorials, integration platforms and blogs are not official.',
+      `Product: ${q}\nResults:\n${rows.map((x: any) => `${x.url} | ${x.title}`).join("\n")}`,
+      FAST_MODEL,
+    );
+    return (Array.isArray(out?.domains) ? out.domains : []).map(String).filter((d: string) => hosts.has(d) && /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(d)).slice(0, 2);
+  } catch { return []; }
+}
+
 export async function research(name: string, domain: string | undefined, progress: Progress): Promise<Guide> {
   const t0 = Date.now();
   const q = domain ?? name;
@@ -83,11 +101,20 @@ export async function research(name: string, domain: string | undefined, progres
     `${q} API authentication OAuth 2.0 scopes`,
   ].slice(0, LIMITS.maxSearches);
   const found = new Map<string, string>();
+  const official = await resolveOfficial(q);
+  if (official.length) { progress(`Official developer site: ${official.join(", ")}. Searching it first...`); if (!domain) domain = official[0]; }
   for (const query of queries) {
     try {
-      const r = await tavily("search", { query, max_results: 5, search_depth: "basic" });
+      const r = await tavily("search", { query, max_results: 5, search_depth: "basic", ...(official.length ? { include_domains: official } : {}) });
       for (const x of r.results ?? []) if (x.url && !found.has(x.url)) found.set(x.url, x.title ?? "");
     } catch (e) { progress(`A search failed (${(e as Error).message}); continuing.`); }
+  }
+  if (official.length && found.size < 4) {
+    progress("Few pages on the official site; adding open search results.");
+    try {
+      const r = await tavily("search", { query: queries[0], max_results: 5, search_depth: "basic" });
+      for (const x of r.results ?? []) if (x.url && !found.has(x.url)) found.set(x.url, x.title ?? "");
+    } catch {}
   }
   // Prefer pages on the provider's own domain or developer/docs hosts.
   const urls = [...found.keys()].sort((a, b) => score(b, q) - score(a, q)).slice(0, LIMITS.maxExtractUrls);
