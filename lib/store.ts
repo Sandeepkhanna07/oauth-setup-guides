@@ -21,6 +21,19 @@ async function readSeed(slug: string): Promise<Guide | null> {
   try { return JSON.parse(await fs.readFile(path.join(seedDir, `${slug}.json`), "utf8")); } catch { return null; }
 }
 
+function downgrade(g: any): any {
+  const walk = (o: any) => {
+    if (Array.isArray(o)) return o.forEach(walk);
+    if (!o || typeof o !== "object") return;
+    const t = typeof o.text === "string" ? o.text : "";
+    if (o.label === "documented" && /composio/i.test(t) && /not (listed|mentioned|found|supported)/i.test(t)) { o.label = "unverified"; o.note = "Absence from a directory page is not proof. Unverified."; }
+    Object.values(o).forEach(walk);
+  };
+  walk(g);
+  if (g?.managed_oauth && g.managed_oauth.label === "documented") g.managed_oauth.label = "unverified";
+  return g;
+}
+
 export async function getGuide(slug: string): Promise<Guide | null> {
   if (!/^[a-z0-9-]{1,60}$/.test(slug)) return null;
   const seeded = await readSeed(slug);
@@ -29,7 +42,7 @@ export async function getGuide(slug: string): Promise<Guide | null> {
     const r = await list({ prefix: `guides/${slug}.json`, limit: 1 });
     if (!r.blobs[0]) return null;
     const res = await fetch(r.blobs[0].url, { cache: "no-store" });
-    return res.ok ? ((await res.json()) as Guide) : null;
+    return res.ok ? (downgrade(await res.json()) as Guide) : null;
   }
   try { return JSON.parse(await fs.readFile(path.join(dir, `${slug}.json`), "utf8")); } catch { return null; }
 }
@@ -47,7 +60,7 @@ export async function listLibrary(): Promise<Guide[]> {
           const slug = b.pathname.replace(/^guides\//, "").replace(/\.json$/, "");
           if (have.has(slug)) continue;
           const res = await fetch(b.url, { cache: "no-store" });
-          if (res.ok) { const g = (await res.json()) as Guide; if (g.status === "guide") out.push(g); }
+          if (res.ok) { const g = downgrade(await res.json()) as Guide; if (g.status === "guide") out.push(g); }
         }
       } catch {}
     }
