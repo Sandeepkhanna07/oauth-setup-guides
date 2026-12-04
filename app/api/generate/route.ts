@@ -27,7 +27,14 @@ export async function POST(req: NextRequest) {
   const stream = new ReadableStream({
     async start(c) {
       try {
-        const g = await research(input.name, input.domain, (m) => send(c, { type: "progress", message: m }));
+        const prog = (m: string) => send(c, { type: "progress", message: m });
+        let g;
+        try { g = await research(input.name, input.domain, prog); }
+        catch (first) {
+          console.error("generate attempt 1 failed", (first as Error).message);
+          prog("That attempt failed, trying once more...");
+          g = await research(input.name, input.domain, prog);
+        }
         await saveGuide(g);
         send(c, { type: "done", slug: g.slug });
       } catch (e) {

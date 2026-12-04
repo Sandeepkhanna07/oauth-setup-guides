@@ -57,7 +57,7 @@ First resolve the provider's official developer domain (one cheap search, then a
 
 ## Limitations
 - Free Gemini latency: guides take 30 to 110 seconds.
-- Transient model errors can fail a run. Retry.
+- Transient model errors can fail a run. The server retries once automatically; a live Shopify request still failed once after 96s (not reproduced locally, where it took 29s, cause unknown since only server logs would show it). Retry the request.
 - Rate limiting is in-memory per serverless instance, so it is best-effort, not a hard guarantee. A shared store would fix it.
 - Reads public pages only. Console-only steps and app-review outcomes are not visible to it.
 - Only GitHub registration was tested hands-on. Everything else is documented or unverified.
