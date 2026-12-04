@@ -44,7 +44,7 @@ First resolve the provider's official developer domain (one cheap search, then a
 | `http://localhost:3000/secret` | instant | n/a | Rejected by validation. |
 
 ## What was learned
-- Failure found by the user on Meta: the official-domain step relied on open search results, which for Meta contained no Meta pages. Fix: if no official host is in the results, the model proposes hosts and a candidate is accepted only if a search restricted to it returns at least 2 pages from that host. Meta then read 8 developers.facebook.com pages.
+- Failure found by a tester on Meta: the official-domain step relied on open search results, which for Meta contained no Meta pages. Fix: if no official host is in the results, the model proposes hosts and a candidate is accepted only if a search restricted to it returns at least 2 pages from that host. Meta then read 8 developers.facebook.com pages.
 - Failure found: the model's audit log claimed labels were upgraded to Documented for third-party pages. That text is now stripped in code and replaced by a deterministic note of how many claims were downgraded. Generated guides can never carry Tested. Steps with no source link carry a note saying why.
 - Single-character names such as X are now accepted.
 - Corrected: the model first output free-text where the schema wanted structured claims, so Gmail failed. A tolerant normalizer fixed it.

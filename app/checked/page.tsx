@@ -54,7 +54,7 @@ export default async function Checked() {
       <h2>Corrections we made</h2>
       <div className="card">
         <ul style={{ margin: 0 }}>
-          <li><b>Meta had no official pages.</b> The user found it. The official-site step relied on open search, which returned no Meta pages. Now a guessed host is accepted only if a search limited to it returns real pages.</li>
+          <li><b>Meta had no official pages.</b> A tester found it. The official-site step relied on open search, which returned no Meta pages. Now a guessed host is accepted only if a search limited to it returns real pages.</li>
           <li><b>The audit log claimed upgrades to Documented.</b> That wording came from the model. Code now removes it and writes a plain count of claims moved from Documented to Unverified.</li>
           <li><b>Composio directory claims.</b> "Not listed, so not available" was first shown as Documented and later as a conclusion. Both were wrong. It is now Unverified and says it is not proof either way.</li>
           <li><b>GitHub first-connection steps cited an archived page.</b> Found on review: five claims pointed to an old GitHub Enterprise Server 2.1 page. We re-read the current page and re-pointed them. One claim changed: a callback URL's subdirectories are only allowed when wildcard matching is on.</li>

@@ -4,3 +4,4 @@ node_modules
 !.env.example
 .guides-local
 *.tsbuildinfo
+AGENTS.md
