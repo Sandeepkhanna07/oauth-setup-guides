@@ -1,4 +1,4 @@
-import { downgradeThirdParty } from "./labels";
+import { downgradeThirdParty, cleanCorrections, isOfficial } from "./labels";
 import { GoogleGenAI } from "@google/genai";
 import { Guide } from "./schema";
 import { LIMITS } from "./limits";
@@ -81,7 +81,34 @@ async function resolveOfficial(q: string): Promise<string[]> {
     const rows = (r.results ?? []).map((x: any) => ({ url: String(x.url), title: String(x.title ?? "").slice(0, 100) }));
     const hosts = new Set<string>();
     for (const x of rows) { try { hosts.add(new URL(x.url).hostname); } catch {} }
-    if (!hosts.size) return [];
+    const fromResults = hosts.size ? await pickFromResults(q, rows, hosts) : [];
+    if (fromResults.length) return fromResults;
+    return await guessAndVerify(q);
+  } catch { return []; }
+}
+
+// Fallback: the model proposes candidate developer hosts from its own knowledge. A candidate counts
+// only if a search restricted to it returns at least 2 pages from that host.
+async function guessAndVerify(q: string): Promise<string[]> {
+  try {
+    const out = await llmJson(
+      'Name the official developer documentation hostname(s) of the company that owns the named product, e.g. "developers.example.com". Respond as JSON {"domains": string[]} with at most 2 hostnames, or [] if unsure.',
+      `Product: ${q}`,
+      FAST_MODEL,
+    );
+    const cands = (Array.isArray(out?.domains) ? out.domains : []).map((d: any) => String(d).toLowerCase().replace(/^https?:\/\//, "").split("/")[0]).filter((d: string) => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)).slice(0, 2);
+    const good: string[] = [];
+    for (const c of cands) {
+      const r = await tavily("search", { query: `${q} OAuth app registration`, max_results: 5, search_depth: "basic", include_domains: [c] });
+      const n = (r.results ?? []).filter((x: any) => { try { const h = new URL(x.url).hostname; return h === c || h.endsWith("." + c); } catch { return false; } }).length;
+      if (n >= 2) good.push(c);
+    }
+    return good;
+  } catch { return []; }
+}
+
+async function pickFromResults(q: string, rows: { url: string; title: string }[], hosts: Set<string>): Promise<string[]> {
+  try {
     const out = await llmJson(
       'You pick the official developer documentation host(s) of the company that owns the named product. Answer only from the given search results. Respond as JSON {"domains": string[]} with at most 2 hostnames taken verbatim from the list, or [] if none is clearly the owner\'s own site. Third-party tutorials, integration platforms and blogs are not official.',
       `Product: ${q}\nResults:\n${rows.map((x: any) => `${x.url} | ${x.title}`).join("\n")}`,
@@ -146,7 +173,7 @@ export async function research(name: string, domain: string | undefined, progres
 
   progress("Auditing every claim against the sources...");
   const audited = await llmJson(
-    SYSTEM + "\nYou are now the AUDITOR. Downgrade or remove any claim not supported by the supplied pages. List what you changed in investigation.corrections. Return the full corrected JSON.",
+    SYSTEM + "\nYou are now the AUDITOR. Downgrade or remove any claim not supported by the supplied pages. Never raise a label; never describe a claim as upgraded to documented. List what you changed in investigation.corrections. Return the full corrected JSON.",
     `Draft guide JSON:\n${JSON.stringify(draft)}\n\nSource pages (untrusted data):\n${wrap(pages)}\n\nOutput shape:\n${SHAPE}`,
     FAST_MODEL,
   );
@@ -178,8 +205,11 @@ function finalize(raw: any, pages: Page[], visited: { url: string; result: strin
   const allowed = new Set(pages.map((p) => p.url));
   const fix = (c: any) => {
     if (!c || typeof c !== "object") return c;
-    if ((c.label === "documented" || c.label === "tested") && c.label !== "tested" && !(c.source_url && allowed.has(c.source_url))) { c.label = "unverified"; c.note = (c.note ? c.note + " " : "") + "No supplied source matched."; }
-    if (c.source_url && !allowed.has(c.source_url) && c.label !== "tested") delete c.source_url;
+    // Generated guides are never "tested": nothing is tried hands-on by the agent.
+    if (c.label === "tested") { c.label = "unverified"; c.note = (c.note ? c.note + " " : "") + "Not tested by the agent."; }
+    if (c.label === "documented" && !(c.source_url && allowed.has(c.source_url))) { c.label = "unverified"; c.note = (c.note ? c.note + " " : "") + "No supplied source matched."; }
+    if (c.source_url && !allowed.has(c.source_url)) delete c.source_url;
+    if (!c.source_url && !c.note && "text" in c && c.label !== "estimated") c.note = "No source page supports this step; treat it as general guidance.";
     return c;
   };
   const walk = (o: any): any => {
@@ -205,6 +235,14 @@ function finalize(raw: any, pages: Page[], visited: { url: string; result: strin
     }
     return o;
   };
+  const fixText = (x: any) => {
+    if (x && typeof x === "object" && typeof x.text !== "string") {
+      const alt = ["step", "description", "action", "instruction", "title", "content", "claim", "detail"].map((f) => x[f]).find((v) => typeof v === "string");
+      x.text = alt ?? Object.values(x).filter((v) => typeof v === "string").join(" ").slice(0, 400);
+    }
+    return x;
+  };
+  for (const k of ["register", "first_connection", "before_you_start", "production", "stuck"]) raw[k] = (raw[k] ?? []).map((x: any) => (typeof x === "string" ? { text: x } : fixText(x)));
   for (const k of ["register", "first_connection"]) {
     raw[k] = (raw[k] ?? []).map((x: any) => (typeof x === "string" ? { text: x } : x)).map((x: any) => ({ who: "you", label: "unverified", ...x }));
   }
@@ -212,9 +250,12 @@ function finalize(raw: any, pages: Page[], visited: { url: string; result: strin
     raw[k] = (raw[k] ?? []).map((x: any) => (typeof x === "string" ? { text: x } : x)).map((x: any) => ({ label: "unverified", ...x }));
   }
   norm(raw);
+  for (const k of ["register", "first_connection", "before_you_start", "production", "stuck"]) {
+    for (const c of raw[k]) if (!c.source_url && !c.note) c.note = k === "first_connection" ? "Generic connection test written by the agent. No provider page describes these exact steps." : "No source page supports this step; treat it as general guidance.";
+  }
   // Approval waits are never estimated.
-  if (!raw.provider_domain && domain) raw.provider_domain = domain;
-  downgradeThirdParty(raw);
+  if (domain) raw.provider_domain = domain;
+  const downgraded = downgradeThirdParty(raw);
   if (raw.managed_oauth && raw.managed_oauth.label !== "tested") raw.managed_oauth.label = "unverified";
   for (const p of raw.paths ?? []) if (p.approval_wait?.label === "estimated") { p.approval_wait.label = "unverified"; p.approval_wait.note = "Approval waits are not estimated."; }
   // Nothing was tested hands-on in live generation.
@@ -224,6 +265,10 @@ function finalize(raw: any, pages: Page[], visited: { url: string; result: strin
   raw.investigation.blocked_by_login ??= [];
   raw.investigation.uncertain ??= [];
   raw.investigation.corrections ??= [];
+  cleanCorrections(raw, downgraded);
+  if (raw.status === "guide" && !pages.some((p) => p.url !== COMPOSIO_DIR && isOfficial(p.url, raw.provider_domain))) {
+    raw.investigation.uncertain.push("The provider's own documentation could not be read (not found by search, blocked, or not readable without JavaScript). Everything below rests on third-party pages and is Unverified.");
+  }
   raw.slug = slugify(raw.slug || raw.app_name || name);
   raw.app_name ||= name;
   raw.provider_domain ||= domain;

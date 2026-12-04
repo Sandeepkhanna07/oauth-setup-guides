@@ -8,7 +8,7 @@ export type Checked = { ok: true; name: string; domain?: string } | { ok: false;
 export function checkInput(raw: unknown): Checked {
   if (typeof raw !== "string") return { ok: false, error: "Enter an app name or website." };
   const s = raw.trim();
-  if (s.length < 2) return { ok: false, error: "Enter at least 2 characters." };
+  if (s.length < 1) return { ok: false, error: "Enter an app name or website." };
   if (s.length > MAX_LEN) return { ok: false, error: `Keep it under ${MAX_LEN} characters.` };
   if (/[\u0000-\u001f<>`{}\\|]/.test(s)) return { ok: false, error: "Use plain text: an app name or a website." };
   if (SECRET_LIKE.test(s)) return { ok: false, error: "That looks like a credential. Do not enter secrets. Enter only an app name or public website." };

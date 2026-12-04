@@ -35,3 +35,14 @@ export function downgradeThirdParty(g: any): number {
   if (g?.provider_domain) walk(g);
   return n;
 }
+
+// The model auditor sometimes writes corrections that claim labels were raised to "documented".
+// Remove those lines; our own deterministic note is added instead.
+export function cleanCorrections(g: any, downgraded: number): void {
+  const inv = g?.investigation;
+  if (!inv) return;
+  const list: string[] = Array.isArray(inv.corrections) ? inv.corrections : [];
+  const kept = list.filter((t) => !/(to|as|into)\s+['"\u201c]?documented/i.test(String(t)) && !/documented.{0,40}third[- ]party|third[- ]party.{0,60}documented/i.test(String(t)));
+  if (downgraded > 0) kept.push(`${downgraded} claim(s) were changed from Documented to Unverified because their source page is not on the provider's own domain.`);
+  inv.corrections = kept;
+}

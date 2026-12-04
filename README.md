@@ -36,11 +36,17 @@ First resolve the provider's official developer domain (one cheap search, then a
 | Zoom | 70s | 16 (developers.zoom.us; 3 forum-post claims downgraded) | Guide, two paths. One earlier live attempt failed with a generic error. |
 | Notion | 68s | 20 (developers.notion.com) | Guide. |
 | HubSpot | 73s | 15 (developers.hubspot.com) | Guide. |
+| Meta | 98s | 19 (developers.facebook.com) | Guide. First live try found 0 official pages: open search returned only third-party sites, so the domain step failed. Fixed with a verified fallback (see below). |
+| LinkedIn | 19s | 7 (learn.microsoft.com, where LinkedIn's docs live) | Guide. First attempt failed on a malformed model answer; fixed with a tolerant normalizer. |
+| X | 26s | 14 (docs.x.com) | Guide, input "x.com". |
 | Stripe, Mercury | 43s, about 40s | not re-audited | Generated live earlier, before the official-domain step. |
 | "asdfqwerty zzzxx" | 27s | n/a | Honest "not found" guide. |
 | `http://localhost:3000/secret` | instant | n/a | Rejected by validation. |
 
 ## What was learned
+- Failure found by the user on Meta: the official-domain step relied on open search results, which for Meta contained no Meta pages. Fix: if no official host is in the results, the model proposes hosts and a candidate is accepted only if a search restricted to it returns at least 2 pages from that host. Meta then read 8 developers.facebook.com pages.
+- Failure found: the model's audit log claimed labels were upgraded to Documented for third-party pages. That text is now stripped in code and replaced by a deterministic note of how many claims were downgraded. Generated guides can never carry Tested. Steps with no source link carry a note saying why.
+- Single-character names such as X are now accepted.
 - Corrected: the model first output free-text where the schema wanted structured claims, so Gmail failed. A tolerant normalizer fixed it.
 - Corrected: the audit pass removed a non-official source from the GitHub guide.
 - The Composio directory check often returns "not mentioned". Absence from that page proves nothing, so it is always labelled Unverified (enforced in code and in all seeded guides).
