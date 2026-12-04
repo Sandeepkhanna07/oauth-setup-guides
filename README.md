@@ -6,7 +6,7 @@ Type an app name or website. An agent reads public developer pages and writes a 
 
 ## Evidence labels
 - **Tested**: we did it on a real account. Only the GitHub OAuth app registration (4 Dec 2026, about 1 minute, no review, no secret created).
-- **Documented**: an official provider page we actually read says so (linked).
+- **Documented**: a page on the provider's own domain that we actually read says so (linked). Third-party pages (Apideck, Nylas and similar) never earn this label, enforced in code (`lib/labels.ts`).
 - **Estimated**: developer effort only. Never used for approval waits.
 - **Unverified**: no supplied page supports it. Approval waits default to "Not published".
 
@@ -44,6 +44,7 @@ Tavily search for official developer docs, fetch up to 8 to 9 pages (capped at 9
 - Corrected: the model first output free-text where the schema wanted structured claims, so Gmail failed. A tolerant normalizer fixed it.
 - Corrected: the audit pass removed a non-official source from the GitHub guide.
 - The Composio directory check often returns "not mentioned". Absence from that page proves nothing, so it is always labelled Unverified (enforced in code and in all seeded guides).
+- Audit of labels: all 26 Documented claims in the Gmail guide were downgraded to Unverified because the search returned only third-party pages. Only the GitHub and Razorpay guides keep Documented claims from provider pages.
 - Corrected after review: Gmail's review-time claim and the "not in Composio directory" claims were first labelled Documented. Both are now Unverified.
 - Approval waits are almost never published. Gmail's came only from a third-party page. Other guides say "Not published".
 

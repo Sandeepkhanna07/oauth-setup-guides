@@ -31,23 +31,27 @@
    "requirements": [
     {
      "text": "A Google account with access to Google Cloud Console",
-     "label": "documented",
-     "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"
+     "label": "unverified",
+     "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials",
+     "note": "Source (developers.apideck.com) is not the provider's own page, so this is not treated as documented."
     },
     {
      "text": "Gmail API enabled in the Google Cloud project",
-     "label": "documented",
-     "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"
+     "label": "unverified",
+     "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials",
+     "note": "Source (developers.apideck.com) is not the provider's own page, so this is not treated as documented."
     },
     {
      "text": "Configured OAuth consent screen with app name, support email, and developer contact details",
-     "label": "documented",
-     "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"
+     "label": "unverified",
+     "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials",
+     "note": "Source (developers.apideck.com) is not the provider's own page, so this is not treated as documented."
     },
     {
      "text": "Registered Authorized Redirect URIs matching your application callback exact string",
-     "label": "documented",
-     "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"
+     "label": "unverified",
+     "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials",
+     "note": "Source (developers.apideck.com) is not the provider's own page, so this is not treated as documented."
     }
    ]
   }
@@ -55,134 +59,156 @@
  "before_you_start": [
   {
    "text": "Understand Gmail scope sensitivity tiers: non-sensitive, sensitive (e.g. gmail.send), and restricted (e.g. gmail.readonly, gmail.modify). Restricted scopes trigger Google security audits.",
-   "label": "documented",
-   "source_url": "https://www.unipile.com/gmail-api-scopes-guide#gas-matrix"
+   "label": "unverified",
+   "source_url": "https://www.unipile.com/gmail-api-scopes-guide#gas-matrix",
+   "note": "Source (www.unipile.com) is not the provider's own page, so this is not treated as documented."
   },
   {
    "text": "Apps in testing mode can authorize test users prior to completing Google verification.",
-   "label": "documented",
-   "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"
+   "label": "unverified",
+   "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials",
+   "note": "Source (developers.apideck.com) is not the provider's own page, so this is not treated as documented."
   },
   {
    "text": "Internal Google Workspace applications limited to company users do not require external verification.",
-   "label": "documented",
-   "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"
+   "label": "unverified",
+   "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials",
+   "note": "Source (developers.apideck.com) is not the provider's own page, so this is not treated as documented."
   }
  ],
  "register": [
   {
    "text": "Navigate to Google Cloud Console (https://console.cloud.google.com/) and create or select a project.",
    "who": "you",
-   "label": "documented",
-   "source_url": "https://docs.secpod.com/docs/how-to-create-oauth-client-id-and-client-secret-for-gmail-accounts"
+   "label": "unverified",
+   "source_url": "https://docs.secpod.com/docs/how-to-create-oauth-client-id-and-client-secret-for-gmail-accounts",
+   "note": "Source (docs.secpod.com) is not the provider's own page, so this is not treated as documented."
   },
   {
    "text": "Go to APIs & Services > Library, search for 'Gmail API', and click Enable.",
    "who": "you",
-   "label": "documented",
-   "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"
+   "label": "unverified",
+   "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials",
+   "note": "Source (developers.apideck.com) is not the provider's own page, so this is not treated as documented."
   },
   {
    "text": "Go to APIs & Services > OAuth consent screen. Select User Type ('Internal' for Google Workspace orgs or 'External' for public users) and click Create.",
    "who": "you",
-   "label": "documented",
-   "source_url": "https://docs.secpod.com/docs/how-to-create-oauth-client-id-and-client-secret-for-gmail-accounts"
+   "label": "unverified",
+   "source_url": "https://docs.secpod.com/docs/how-to-create-oauth-client-id-and-client-secret-for-gmail-accounts",
+   "note": "Source (docs.secpod.com) is not the provider's own page, so this is not treated as documented."
   },
   {
    "text": "Fill in required OAuth consent screen fields: App name, User support email, and Developer contact information.",
    "who": "you",
-   "label": "documented",
-   "source_url": "https://docs.secpod.com/docs/how-to-create-oauth-client-id-and-client-secret-for-gmail-accounts"
+   "label": "unverified",
+   "source_url": "https://docs.secpod.com/docs/how-to-create-oauth-client-id-and-client-secret-for-gmail-accounts",
+   "note": "Source (docs.secpod.com) is not the provider's own page, so this is not treated as documented."
   },
   {
    "text": "Under Scopes, click 'Add or Remove Scopes' and add the required Gmail API scopes (e.g., https://www.googleapis.com/auth/gmail.readonly or https://www.googleapis.com/auth/gmail.send).",
    "who": "you",
-   "label": "documented",
-   "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"
+   "label": "unverified",
+   "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials",
+   "note": "Source (developers.apideck.com) is not the provider's own page, so this is not treated as documented."
   },
   {
    "text": "For testing mode, navigate to Test Users and add the email addresses of users permitted to grant consent.",
    "who": "you",
-   "label": "documented",
-   "source_url": "https://www.emailarchitect.net/eaoauth/kb/create_project_gmail"
+   "label": "unverified",
+   "source_url": "https://www.emailarchitect.net/eaoauth/kb/create_project_gmail",
+   "note": "Source (www.emailarchitect.net) is not the provider's own page, so this is not treated as documented."
   },
   {
    "text": "Navigate to APIs & Services > Credentials, click 'Create credentials' and select 'OAuth client ID'. Choose Application type 'Web application'.",
    "who": "you",
-   "label": "documented",
-   "source_url": "https://docs.secpod.com/docs/how-to-create-oauth-client-id-and-client-secret-for-gmail-accounts"
+   "label": "unverified",
+   "source_url": "https://docs.secpod.com/docs/how-to-create-oauth-client-id-and-client-secret-for-gmail-accounts",
+   "note": "Source (docs.secpod.com) is not the provider's own page, so this is not treated as documented."
   },
   {
    "text": "Set the Client Name and add your redirect callback under Authorized Redirect URIs (e.g., https://your-domain.com/api/auth/callback). Click Create.",
    "who": "you",
-   "label": "documented",
-   "source_url": "https://github.com/lugondev/authorize-gmail-reader"
+   "label": "unverified",
+   "source_url": "https://github.com/lugondev/authorize-gmail-reader",
+   "note": "Source (github.com) is not the provider's own page, so this is not treated as documented."
   },
   {
    "text": "Copy and safely store the generated Client ID and Client Secret.",
    "who": "you",
-   "label": "documented",
-   "source_url": "https://docs.secpod.com/docs/how-to-create-oauth-client-id-and-client-secret-for-gmail-accounts"
+   "label": "unverified",
+   "source_url": "https://docs.secpod.com/docs/how-to-create-oauth-client-id-and-client-secret-for-gmail-accounts",
+   "note": "Source (docs.secpod.com) is not the provider's own page, so this is not treated as documented."
   }
  ],
  "first_connection": [
   {
    "text": "Construct the Google OAuth 2.0 authorization URL with params: client_id, redirect_uri, response_type=code, scope (space-separated URIs), access_type=offline, and prompt=consent.",
    "who": "agent",
-   "label": "documented",
-   "source_url": "https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes"
+   "label": "unverified",
+   "source_url": "https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes",
+   "note": "Source (developer.nylas.com) is not the provider's own page, so this is not treated as documented."
   },
   {
    "text": "Direct the user to the authorization URL to log in to Google and grant consent.",
    "who": "you",
-   "label": "documented",
-   "source_url": "https://www.emailarchitect.net/eaoauth/kb/create_project_gmail"
+   "label": "unverified",
+   "source_url": "https://www.emailarchitect.net/eaoauth/kb/create_project_gmail",
+   "note": "Source (www.emailarchitect.net) is not the provider's own page, so this is not treated as documented."
   },
   {
    "text": "Catch the callback code parameter sent to your Authorized Redirect URI.",
    "who": "agent",
-   "label": "documented",
-   "source_url": "https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes"
+   "label": "unverified",
+   "source_url": "https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes",
+   "note": "Source (developer.nylas.com) is not the provider's own page, so this is not treated as documented."
   },
   {
    "text": "Exchange the authorization code for an access token and refresh token via POST request to Google token endpoint.",
    "who": "agent",
-   "label": "documented",
-   "source_url": "https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes"
+   "label": "unverified",
+   "source_url": "https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes",
+   "note": "Source (developer.nylas.com) is not the provider's own page, so this is not treated as documented."
   }
  ],
  "production": [
   {
    "text": "Submit OAuth consent screen for Google verification when serving external users outside your test user list.",
-   "label": "documented",
-   "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"
+   "label": "unverified",
+   "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials",
+   "note": "Source (developers.apideck.com) is not the provider's own page, so this is not treated as documented."
   },
   {
    "text": "Provide required verification assets: published Privacy Policy, application homepage, YouTube demo video of OAuth flow, and clear scope justification.",
-   "label": "documented",
-   "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"
+   "label": "unverified",
+   "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials",
+   "note": "Source (developers.apideck.com) is not the provider's own page, so this is not treated as documented."
   }
  ],
  "stuck": [
   {
    "text": "error: access_denied - User declined access or app is unverified and testing user email was not added to the OAuth consent screen Test Users list.",
-   "label": "documented",
-   "source_url": "https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes"
+   "label": "unverified",
+   "source_url": "https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes",
+   "note": "Source (developer.nylas.com) is not the provider's own page, so this is not treated as documented."
   },
   {
    "text": "error: redirect_uri_mismatch - Redirect URI in authorization request does not byte-match the Authorized Redirect URI listed in Google Cloud Console.",
-   "label": "documented",
-   "source_url": "https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes"
+   "label": "unverified",
+   "source_url": "https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes",
+   "note": "Source (developer.nylas.com) is not the provider's own page, so this is not treated as documented."
   },
   {
    "text": "error: invalid_scope - Requested scope is missing the full 'https://www.googleapis.com/auth/' prefix or is misspelled.",
-   "label": "documented",
-   "source_url": "https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes"
+   "label": "unverified",
+   "source_url": "https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes",
+   "note": "Source (developer.nylas.com) is not the provider's own page, so this is not treated as documented."
   },
   {
    "text": "HTTP 403 insufficient authentication scopes - API call attempted an action not authorized by the current token's granted scopes.",
-   "label": "documented",
-   "source_url": "https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes"
+   "label": "unverified",
+   "source_url": "https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes",
+   "note": "Source (developer.nylas.com) is not the provider's own page, so this is not treated as documented."
   }
  ],
  "agent_assets": [

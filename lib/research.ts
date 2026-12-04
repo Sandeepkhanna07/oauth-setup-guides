@@ -1,3 +1,4 @@
+import { downgradeThirdParty } from "./labels";
 import { GoogleGenAI } from "@google/genai";
 import { Guide } from "./schema";
 import { LIMITS } from "./limits";
@@ -185,6 +186,8 @@ function finalize(raw: any, pages: Page[], visited: { url: string; result: strin
   }
   norm(raw);
   // Approval waits are never estimated.
+  if (!raw.provider_domain && domain) raw.provider_domain = domain;
+  downgradeThirdParty(raw);
   if (raw.managed_oauth && raw.managed_oauth.label !== "tested") raw.managed_oauth.label = "unverified";
   for (const p of raw.paths ?? []) if (p.approval_wait?.label === "estimated") { p.approval_wait.label = "unverified"; p.approval_wait.note = "Approval waits are not estimated."; }
   // Nothing was tested hands-on in live generation.

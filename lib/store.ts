@@ -2,6 +2,7 @@ import { put, list } from "@vercel/blob";
 import { promises as fs } from "fs";
 import path from "path";
 import { Guide } from "./schema";
+import { downgradeThirdParty } from "./labels";
 
 const useBlob = !!process.env.BLOB_READ_WRITE_TOKEN;
 const dir = path.join(process.cwd(), ".guides-local");
@@ -30,6 +31,7 @@ function downgrade(g: any): any {
     Object.values(o).forEach(walk);
   };
   walk(g);
+  downgradeThirdParty(g);
   if (g?.managed_oauth && g.managed_oauth.label === "documented") g.managed_oauth.label = "unverified";
   return g;
 }
