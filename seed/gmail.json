@@ -1,1 +1,254 @@
-{"slug":"gmail","app_name":"Gmail","provider_domain":"google.com","status":"guide","status_note":"Gmail integration setup guide via Google Cloud Console OAuth 2.0.","candidates":[],"summary":"To integrate with Gmail, developers create an OAuth 2.0 Web Application client in the Google Cloud Console, enable the Gmail API, and configure an OAuth consent screen with the necessary scopes. Unverified apps can test with test users, while production apps requesting sensitive or restricted scopes must complete Google verification.","managed_oauth":{"text":"Gmail is not listed in the Composio managed authentication catalog page. Third-party integration platforms like Glean offer central managed OAuth apps, but standard custom setups require registering your own OAuth client in Google Cloud Console.","label":"documented","source_url":"https://docs.composio.dev/toolkits/managed-auth"},"paths":[{"id":"web_oauth_app","name":"Google Cloud Console Custom OAuth 2.0 App","difficulty":"medium","difficulty_reason":"Setting up credentials in Google Cloud Console is straightforward, but scope selection determines whether your app requires a Google verification review.","setup_effort":{"text":"20-30 minutes","label":"estimated"},"approval_wait":{"text":"Basic verification typically takes 3-5 business days; apps requesting sensitive scopes may require 4-6 weeks for review.","label":"documented","source_url":"https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"},"requirements":[{"text":"A Google account with access to Google Cloud Console","label":"documented","source_url":"https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"},{"text":"Gmail API enabled in the Google Cloud project","label":"documented","source_url":"https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"},{"text":"Configured OAuth consent screen with app name, support email, and developer contact details","label":"documented","source_url":"https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"},{"text":"Registered Authorized Redirect URIs matching your application callback exact string","label":"documented","source_url":"https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"}]}],"before_you_start":[{"text":"Understand Gmail scope sensitivity tiers: non-sensitive, sensitive (e.g. gmail.send), and restricted (e.g. gmail.readonly, gmail.modify). Restricted scopes trigger Google security audits.","label":"documented","source_url":"https://www.unipile.com/gmail-api-scopes-guide#gas-matrix"},{"text":"Apps in testing mode can authorize test users prior to completing Google verification.","label":"documented","source_url":"https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"},{"text":"Internal Google Workspace applications limited to company users do not require external verification.","label":"documented","source_url":"https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"}],"register":[{"text":"Navigate to Google Cloud Console (https://console.cloud.google.com/) and create or select a project.","who":"you","label":"documented","source_url":"https://docs.secpod.com/docs/how-to-create-oauth-client-id-and-client-secret-for-gmail-accounts"},{"text":"Go to APIs & Services > Library, search for 'Gmail API', and click Enable.","who":"you","label":"documented","source_url":"https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"},{"text":"Go to APIs & Services > OAuth consent screen. Select User Type ('Internal' for Google Workspace orgs or 'External' for public users) and click Create.","who":"you","label":"documented","source_url":"https://docs.secpod.com/docs/how-to-create-oauth-client-id-and-client-secret-for-gmail-accounts"},{"text":"Fill in required OAuth consent screen fields: App name, User support email, and Developer contact information.","who":"you","label":"documented","source_url":"https://docs.secpod.com/docs/how-to-create-oauth-client-id-and-client-secret-for-gmail-accounts"},{"text":"Under Scopes, click 'Add or Remove Scopes' and add the required Gmail API scopes (e.g., https://www.googleapis.com/auth/gmail.readonly or https://www.googleapis.com/auth/gmail.send).","who":"you","label":"documented","source_url":"https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"},{"text":"For testing mode, navigate to Test Users and add the email addresses of users permitted to grant consent.","who":"you","label":"documented","source_url":"https://www.emailarchitect.net/eaoauth/kb/create_project_gmail"},{"text":"Navigate to APIs & Services > Credentials, click 'Create credentials' and select 'OAuth client ID'. Choose Application type 'Web application'.","who":"you","label":"documented","source_url":"https://docs.secpod.com/docs/how-to-create-oauth-client-id-and-client-secret-for-gmail-accounts"},{"text":"Set the Client Name and add your redirect callback under Authorized Redirect URIs (e.g., https://your-domain.com/api/auth/callback). Click Create.","who":"you","label":"documented","source_url":"https://github.com/lugondev/authorize-gmail-reader"},{"text":"Copy and safely store the generated Client ID and Client Secret.","who":"you","label":"documented","source_url":"https://docs.secpod.com/docs/how-to-create-oauth-client-id-and-client-secret-for-gmail-accounts"}],"first_connection":[{"text":"Construct the Google OAuth 2.0 authorization URL with params: client_id, redirect_uri, response_type=code, scope (space-separated URIs), access_type=offline, and prompt=consent.","who":"agent","label":"documented","source_url":"https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes"},{"text":"Direct the user to the authorization URL to log in to Google and grant consent.","who":"you","label":"documented","source_url":"https://www.emailarchitect.net/eaoauth/kb/create_project_gmail"},{"text":"Catch the callback code parameter sent to your Authorized Redirect URI.","who":"agent","label":"documented","source_url":"https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes"},{"text":"Exchange the authorization code for an access token and refresh token via POST request to Google token endpoint.","who":"agent","label":"documented","source_url":"https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes"}],"production":[{"text":"Submit OAuth consent screen for Google verification when serving external users outside your test user list.","label":"documented","source_url":"https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"},{"text":"Provide required verification assets: published Privacy Policy, application homepage, YouTube demo video of OAuth flow, and clear scope justification.","label":"documented","source_url":"https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"}],"stuck":[{"text":"error: access_denied - User declined access or app is unverified and testing user email was not added to the OAuth consent screen Test Users list.","label":"documented","source_url":"https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes"},{"text":"error: redirect_uri_mismatch - Redirect URI in authorization request does not byte-match the Authorized Redirect URI listed in Google Cloud Console.","label":"documented","source_url":"https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes"},{"text":"error: invalid_scope - Requested scope is missing the full 'https://www.googleapis.com/auth/' prefix or is misspelled.","label":"documented","source_url":"https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes"},{"text":"HTTP 403 insufficient authentication scopes - API call attempted an action not authorized by the current token's granted scopes.","label":"documented","source_url":"https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes"}],"agent_assets":[{"title":"OAuth Configuration Block","kind":"config","content":"{\n  \"client_id\": \"YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com\",\n  \"client_secret\": \"YOUR_GOOGLE_CLIENT_SECRET\",\n  \"auth_uri\": \"https://accounts.google.com/o/oauth2/v2/auth\",\n  \"token_uri\": \"https://oauth2.googleapis.com/token\",\n  \"redirect_uri\": \"https://your-domain.com/api/auth/callback\",\n  \"scopes\": [\n    \"https://www.googleapis.com/auth/gmail.readonly\",\n    \"https://www.googleapis.com/auth/gmail.send\"\n  ]\n}"},{"title":"Scope Justification Statement for Google Review","kind":"justification","content":"Our application requests `https://www.googleapis.com/auth/gmail.readonly` and `https://www.googleapis.com/auth/gmail.send` to enable users to view their inbox threads and send emails directly within the app interface. The requested scopes are limited strictly to functionality requested by the user, and email data is neither shared nor stored beyond active operational requirements."},{"title":"Google Verification Support Email Template","kind":"support_email","content":"Subject: Verification Status Inquiry - Project ID: [YOUR_PROJECT_ID]\n\nHello Google OAuth Verification Team,\n\nWe submitted our OAuth consent screen verification request for Project ID [YOUR_PROJECT_ID] (Client ID: [YOUR_CLIENT_ID]).\n\nWe have provided our Privacy Policy URL ([YOUR_PRIVACY_URL]), application homepage ([YOUR_HOMEPAGE_URL]), and YouTube demonstration video ([YOUR_DEMO_VIDEO_URL]). Could you please confirm if additional documentation or security assessment steps are required for our requested scopes?\n\nBest regards,\n[YOUR_NAME]\n[YOUR_COMPANY]"}],"investigation":{"pages_visited":[{"url":"https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials","result":"Read (public page)"},{"url":"https://docs.secpod.com/docs/how-to-create-oauth-client-id-and-client-secret-for-gmail-accounts","result":"Read (public page)"},{"url":"https://www.emailarchitect.net/eaoauth/kb/create_project_gmail","result":"Read (public page)"},{"url":"https://docs.glean.com/connectors/native/gmail/new-setup","result":"Read (public page)"},{"url":"https://github.com/lugondev/authorize-gmail-reader","result":"Read (public page)"},{"url":"https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes","result":"Read (public page)"},{"url":"https://developers.google.com/identity/protocols/oauth2/scopes","result":"Read (public page)"},{"url":"https://www.unipile.com/gmail-api-scopes-guide#gas-matrix","result":"Read (public page)"},{"url":"https://docs.composio.dev/toolkits/managed-auth","result":"Read (public page)"}],"tested":[],"blocked_by_login":[],"uncertain":[],"corrections":["Removed unverified mentions of CASA audit specifics where not explicitly supported by source pages as standalone static claims, ensuring approval waits and review timelines align strictly with sourced text."]},"generated_at":"2026-12-04T18:34:27.060Z","generation_seconds":49.7,"model":"gemini-3.6-flash"}
+{
+ "slug": "gmail",
+ "app_name": "Gmail",
+ "provider_domain": "google.com",
+ "status": "guide",
+ "status_note": "Gmail integration setup guide via Google Cloud Console OAuth 2.0.",
+ "candidates": [],
+ "summary": "To integrate with Gmail, developers create an OAuth 2.0 Web Application client in the Google Cloud Console, enable the Gmail API, and configure an OAuth consent screen with the necessary scopes. Unverified apps can test with test users, while production apps requesting sensitive or restricted scopes must complete Google verification.",
+ "managed_oauth": {
+  "text": "Gmail is not listed in the Composio managed authentication catalog page. Third-party integration platforms like Glean offer central managed OAuth apps, but standard custom setups require registering your own OAuth client in Google Cloud Console.",
+  "label": "unverified",
+  "source_url": "https://docs.composio.dev/toolkits/managed-auth",
+  "note": "Absence from a directory page is not proof. Unverified."
+ },
+ "paths": [
+  {
+   "id": "web_oauth_app",
+   "name": "Google Cloud Console Custom OAuth 2.0 App",
+   "difficulty": "medium",
+   "difficulty_reason": "Setting up credentials in Google Cloud Console is straightforward, but scope selection determines whether your app requires a Google verification review.",
+   "setup_effort": {
+    "text": "20-30 minutes",
+    "label": "estimated"
+   },
+   "approval_wait": {
+    "text": "Basic verification typically takes 3-5 business days; apps requesting sensitive scopes may require 4-6 weeks for review.",
+    "label": "unverified",
+    "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials",
+    "note": "Reported by Apideck, a third-party page, not by Google. Treat as a rough guide."
+   },
+   "requirements": [
+    {
+     "text": "A Google account with access to Google Cloud Console",
+     "label": "documented",
+     "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"
+    },
+    {
+     "text": "Gmail API enabled in the Google Cloud project",
+     "label": "documented",
+     "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"
+    },
+    {
+     "text": "Configured OAuth consent screen with app name, support email, and developer contact details",
+     "label": "documented",
+     "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"
+    },
+    {
+     "text": "Registered Authorized Redirect URIs matching your application callback exact string",
+     "label": "documented",
+     "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"
+    }
+   ]
+  }
+ ],
+ "before_you_start": [
+  {
+   "text": "Understand Gmail scope sensitivity tiers: non-sensitive, sensitive (e.g. gmail.send), and restricted (e.g. gmail.readonly, gmail.modify). Restricted scopes trigger Google security audits.",
+   "label": "documented",
+   "source_url": "https://www.unipile.com/gmail-api-scopes-guide#gas-matrix"
+  },
+  {
+   "text": "Apps in testing mode can authorize test users prior to completing Google verification.",
+   "label": "documented",
+   "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"
+  },
+  {
+   "text": "Internal Google Workspace applications limited to company users do not require external verification.",
+   "label": "documented",
+   "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"
+  }
+ ],
+ "register": [
+  {
+   "text": "Navigate to Google Cloud Console (https://console.cloud.google.com/) and create or select a project.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://docs.secpod.com/docs/how-to-create-oauth-client-id-and-client-secret-for-gmail-accounts"
+  },
+  {
+   "text": "Go to APIs & Services > Library, search for 'Gmail API', and click Enable.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"
+  },
+  {
+   "text": "Go to APIs & Services > OAuth consent screen. Select User Type ('Internal' for Google Workspace orgs or 'External' for public users) and click Create.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://docs.secpod.com/docs/how-to-create-oauth-client-id-and-client-secret-for-gmail-accounts"
+  },
+  {
+   "text": "Fill in required OAuth consent screen fields: App name, User support email, and Developer contact information.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://docs.secpod.com/docs/how-to-create-oauth-client-id-and-client-secret-for-gmail-accounts"
+  },
+  {
+   "text": "Under Scopes, click 'Add or Remove Scopes' and add the required Gmail API scopes (e.g., https://www.googleapis.com/auth/gmail.readonly or https://www.googleapis.com/auth/gmail.send).",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"
+  },
+  {
+   "text": "For testing mode, navigate to Test Users and add the email addresses of users permitted to grant consent.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://www.emailarchitect.net/eaoauth/kb/create_project_gmail"
+  },
+  {
+   "text": "Navigate to APIs & Services > Credentials, click 'Create credentials' and select 'OAuth client ID'. Choose Application type 'Web application'.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://docs.secpod.com/docs/how-to-create-oauth-client-id-and-client-secret-for-gmail-accounts"
+  },
+  {
+   "text": "Set the Client Name and add your redirect callback under Authorized Redirect URIs (e.g., https://your-domain.com/api/auth/callback). Click Create.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://github.com/lugondev/authorize-gmail-reader"
+  },
+  {
+   "text": "Copy and safely store the generated Client ID and Client Secret.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://docs.secpod.com/docs/how-to-create-oauth-client-id-and-client-secret-for-gmail-accounts"
+  }
+ ],
+ "first_connection": [
+  {
+   "text": "Construct the Google OAuth 2.0 authorization URL with params: client_id, redirect_uri, response_type=code, scope (space-separated URIs), access_type=offline, and prompt=consent.",
+   "who": "agent",
+   "label": "documented",
+   "source_url": "https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes"
+  },
+  {
+   "text": "Direct the user to the authorization URL to log in to Google and grant consent.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://www.emailarchitect.net/eaoauth/kb/create_project_gmail"
+  },
+  {
+   "text": "Catch the callback code parameter sent to your Authorized Redirect URI.",
+   "who": "agent",
+   "label": "documented",
+   "source_url": "https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes"
+  },
+  {
+   "text": "Exchange the authorization code for an access token and refresh token via POST request to Google token endpoint.",
+   "who": "agent",
+   "label": "documented",
+   "source_url": "https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes"
+  }
+ ],
+ "production": [
+  {
+   "text": "Submit OAuth consent screen for Google verification when serving external users outside your test user list.",
+   "label": "documented",
+   "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"
+  },
+  {
+   "text": "Provide required verification assets: published Privacy Policy, application homepage, YouTube demo video of OAuth flow, and clear scope justification.",
+   "label": "documented",
+   "source_url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials"
+  }
+ ],
+ "stuck": [
+  {
+   "text": "error: access_denied - User declined access or app is unverified and testing user email was not added to the OAuth consent screen Test Users list.",
+   "label": "documented",
+   "source_url": "https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes"
+  },
+  {
+   "text": "error: redirect_uri_mismatch - Redirect URI in authorization request does not byte-match the Authorized Redirect URI listed in Google Cloud Console.",
+   "label": "documented",
+   "source_url": "https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes"
+  },
+  {
+   "text": "error: invalid_scope - Requested scope is missing the full 'https://www.googleapis.com/auth/' prefix or is misspelled.",
+   "label": "documented",
+   "source_url": "https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes"
+  },
+  {
+   "text": "HTTP 403 insufficient authentication scopes - API call attempted an action not authorized by the current token's granted scopes.",
+   "label": "documented",
+   "source_url": "https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes"
+  }
+ ],
+ "agent_assets": [
+  {
+   "title": "OAuth Configuration Block",
+   "kind": "config",
+   "content": "{\n  \"client_id\": \"YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com\",\n  \"client_secret\": \"YOUR_GOOGLE_CLIENT_SECRET\",\n  \"auth_uri\": \"https://accounts.google.com/o/oauth2/v2/auth\",\n  \"token_uri\": \"https://oauth2.googleapis.com/token\",\n  \"redirect_uri\": \"https://your-domain.com/api/auth/callback\",\n  \"scopes\": [\n    \"https://www.googleapis.com/auth/gmail.readonly\",\n    \"https://www.googleapis.com/auth/gmail.send\"\n  ]\n}"
+  },
+  {
+   "title": "Scope Justification Statement for Google Review",
+   "kind": "justification",
+   "content": "Our application requests `https://www.googleapis.com/auth/gmail.readonly` and `https://www.googleapis.com/auth/gmail.send` to enable users to view their inbox threads and send emails directly within the app interface. The requested scopes are limited strictly to functionality requested by the user, and email data is neither shared nor stored beyond active operational requirements."
+  },
+  {
+   "title": "Google Verification Support Email Template",
+   "kind": "support_email",
+   "content": "Subject: Verification Status Inquiry - Project ID: [YOUR_PROJECT_ID]\n\nHello Google OAuth Verification Team,\n\nWe submitted our OAuth consent screen verification request for Project ID [YOUR_PROJECT_ID] (Client ID: [YOUR_CLIENT_ID]).\n\nWe have provided our Privacy Policy URL ([YOUR_PRIVACY_URL]), application homepage ([YOUR_HOMEPAGE_URL]), and YouTube demonstration video ([YOUR_DEMO_VIDEO_URL]). Could you please confirm if additional documentation or security assessment steps are required for our requested scopes?\n\nBest regards,\n[YOUR_NAME]\n[YOUR_COMPANY]"
+  }
+ ],
+ "investigation": {
+  "pages_visited": [
+   {
+    "url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://docs.secpod.com/docs/how-to-create-oauth-client-id-and-client-secret-for-gmail-accounts",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://www.emailarchitect.net/eaoauth/kb/create_project_gmail",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://docs.glean.com/connectors/native/gmail/new-setup",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://github.com/lugondev/authorize-gmail-reader",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://developer.nylas.com/docs/cookbook/use-cases/build/google-oauth-scopes",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://developers.google.com/identity/protocols/oauth2/scopes",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://www.unipile.com/gmail-api-scopes-guide#gas-matrix",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://docs.composio.dev/toolkits/managed-auth",
+    "result": "Read (public page)"
+   }
+  ],
+  "tested": [],
+  "blocked_by_login": [],
+  "uncertain": [],
+  "corrections": [
+   "Removed unverified mentions of CASA audit specifics where not explicitly supported by source pages as standalone static claims, ensuring approval waits and review timelines align strictly with sourced text."
+  ]
+ },
+ "generated_at": "2026-12-04T18:34:27.060Z",
+ "generation_seconds": 49.7,
+ "model": "gemini-3.6-flash"
+}

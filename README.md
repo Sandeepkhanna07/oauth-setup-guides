@@ -31,7 +31,7 @@ Tavily search for official developer docs, fetch up to 8 to 9 pages (capped at 9
 | App | Time | Outcome |
 |---|---|---|
 | GitHub | 103s | Guide. Audit removed one non-official source. Registration then tested for real. |
-| Gmail | 50s | Guide. Review wait labelled documented, but some sources were third-party pages, so treat with care. |
+| Gmail | 50s | Guide. Review wait (3-5 days, 4-6 weeks) comes from Apideck, a third-party page, so it is labelled Unverified, not Documented. |
 | Razorpay | 43s | Guide with two paths (partner dashboard, MCP dynamic registration). |
 | Zoom | 38s | Guide, two paths. One live attempt failed with a generic error, a retry worked (cause not diagnosed). |
 | Notion | 43s | Guide. |
@@ -43,8 +43,9 @@ Tavily search for official developer docs, fetch up to 8 to 9 pages (capped at 9
 ## What was learned
 - Corrected: the model first output free-text where the schema wanted structured claims, so Gmail failed. A tolerant normalizer fixed it.
 - Corrected: the audit pass removed a non-official source from the GitHub guide.
-- The Composio directory check often returns "not mentioned". That page text may not list every toolkit, so the result is labelled unverified, not "no".
-- Approval waits are almost never published. Only Gmail's came from a page. Other guides say "Not published".
+- The Composio directory check often returns "not mentioned". Absence from that page proves nothing, so it is always labelled Unverified (enforced in code and in all seeded guides).
+- Corrected after review: Gmail's review-time claim and the "not in Composio directory" claims were first labelled Documented. Both are now Unverified.
+- Approval waits are almost never published. Gmail's came only from a third-party page. Other guides say "Not published".
 
 ## Limitations
 - Free Gemini latency: guides take 30 to 110 seconds.

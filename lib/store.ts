@@ -39,6 +39,18 @@ export async function listLibrary(): Promise<Guide[]> {
     const files = await fs.readdir(seedDir);
     const out: Guide[] = [];
     for (const f of files) if (f.endsWith(".json")) out.push(JSON.parse(await fs.readFile(path.join(seedDir, f), "utf8")));
+    if (useBlob) {
+      try {
+        const r = await list({ prefix: "guides/", limit: 50 });
+        const have = new Set(out.map((g) => g.slug));
+        for (const b of r.blobs.slice(0, 30)) {
+          const slug = b.pathname.replace(/^guides\//, "").replace(/\.json$/, "");
+          if (have.has(slug)) continue;
+          const res = await fetch(b.url, { cache: "no-store" });
+          if (res.ok) { const g = (await res.json()) as Guide; if (g.status === "guide") out.push(g); }
+        }
+      } catch {}
+    }
     return out;
   } catch { return []; }
 }
