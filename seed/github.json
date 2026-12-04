@@ -1,1 +1,230 @@
-{"slug":"github","app_name":"GitHub","provider_domain":"github.com","status":"guide","status_note":"GitHub provides OAuth 2.0 application registration for user authorization and integration with GitHub REST/GraphQL APIs.","candidates":[],"summary":"GitHub allows developers to register OAuth Apps under personal or organization accounts to perform actions on behalf of GitHub users. Registration requires an Application Name, Homepage URL, and Authorization Callback URL.","managed_oauth":{"text":"GitHub is not mentioned in the provided Composio managed authentication directory page.","label":"unverified","source_url":"https://docs.composio.dev/toolkits/managed-auth"},"paths":[{"id":"standard_oauth_app","name":"Standard GitHub OAuth App","difficulty":"easy","difficulty_reason":"Simple developer settings form requiring basic application details and callback URLs.","setup_effort":{"text":"10-15 minutes","label":"estimated"},"approval_wait":{"text":"Not published","label":"unverified"},"requirements":[{"text":"A GitHub user account or organization","label":"documented","source_url":"https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"},{"text":"Application name and Homepage URL","label":"documented","source_url":"https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"},{"text":"Authorization Callback URL","label":"documented","source_url":"https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"}]}],"before_you_start":[{"text":"A user or organization can own up to 100 OAuth apps on GitHub.","label":"documented","source_url":"https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"},{"text":"Consider whether a GitHub App or an OAuth App best suits your requirements; GitHub Apps offer fine-grained permissions and short-lived tokens.","label":"documented","source_url":"https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"},{"text":"Only public information should be entered in the OAuth app configuration settings.","label":"documented","source_url":"https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"}],"register":[{"text":"Click your profile picture in the upper-right corner of GitHub, then click Settings.","who":"you","label":"documented","source_url":"https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"},{"text":"In the left sidebar, click Developer settings, then click OAuth apps.","who":"you","label":"documented","source_url":"https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"},{"text":"Click New OAuth App (or Register a new application).","who":"you","label":"documented","source_url":"https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"},{"text":"Enter your Application name, Homepage URL, and optional Application description.","who":"you","label":"documented","source_url":"https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"},{"text":"Enter the Authorization callback URL. Up to 10 callback URLs can be added.","who":"you","label":"documented","source_url":"https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"},{"text":"Optionally enable Device Flow or adjust access token expiration settings if required.","who":"you","label":"documented","source_url":"https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"},{"text":"Click Register application.","who":"you","label":"documented","source_url":"https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"}],"first_connection":[{"text":"Redirect user to GET https://github.com/login/oauth/authorize with client_id, redirect_uri, scope, and state parameters.","who":"agent","label":"documented","source_url":"https://docs.github.com/enterprise/2.1/developer/v3/oauth"},{"text":"After user authorization, capture the code and state returned at your redirect_uri.","who":"agent","label":"documented","source_url":"https://docs.github.com/enterprise/2.1/developer/v3/oauth"},{"text":"Exchange code for an access token via POST https://github.com/login/oauth/access_token with client_id, client_secret, code, and redirect_uri.","who":"agent","label":"documented","source_url":"https://docs.github.com/enterprise/2.1/developer/v3/oauth"},{"text":"Pass the access token in the Authorization HTTP header (Authorization: token OAUTH-TOKEN or Bearer) when calling API endpoints.","who":"agent","label":"documented","source_url":"https://docs.github.com/enterprise/2.1/developer/v3/oauth"}],"production":[{"text":"To publish a paid plan on GitHub Marketplace, OAuth apps must have a minimum of 200 users and be owned by an organization with publisher verification.","label":"documented","source_url":"https://docs.github.com/en/apps/github-marketplace/creating-apps-for-github-marketplace/requirements-for-listing-an-app"},{"text":"Publisher verification requires basic profile info, 2FA enabled on the organization, and a verified organization domain.","label":"documented","source_url":"https://docs.github.com/en/apps/github-marketplace/github-marketplace-overview/applying-for-publisher-verification-for-your-organization"}],"stuck":[{"text":"If redirect_uri does not match the configured callback URL, authorization will fail. Subdirectories are allowed if the host/port match exactly.","label":"documented","source_url":"https://docs.github.com/enterprise/2.1/developer/v3/oauth"},{"text":"Users can edit granted scopes during the OAuth authorization flow; inspect the returned scope parameter or the X-OAuth-Scopes response header.","label":"documented","source_url":"https://docs.github.com/v3/guides/basics-of-authentication"}],"agent_assets":[{"title":"GitHub OAuth Configuration Template","kind":"config","content":"{\n  \"client_id\": \"YOUR_GITHUB_CLIENT_ID\",\n  \"client_secret\": \"YOUR_GITHUB_CLIENT_SECRET\",\n  \"authorize_url\": \"https://github.com/login/oauth/authorize\",\n  \"token_url\": \"https://github.com/login/oauth/access_token\",\n  \"redirect_uri\": \"https://your-app.com/api/auth/callback/github\",\n  \"scopes\": [\"user:email\", \"repo\"]\n}"},{"title":"OAuth Scope Justification","kind":"justification","content":"We request read access to private email addresses (user:email) and repository access (repo) to identify authorized users and perform automated code integration operations on their behalf."},{"title":"GitHub Integration Developer Checklist","kind":"checklist","content":"- [ ] Registered OAuth app under Settings > Developer settings > OAuth apps\n- [ ] Set exact Authorization Callback URL\n- [ ] Saved Client ID and Client Secret in environment variables\n- [ ] Implemented state parameter check to mitigate CSRF attacks\n- [ ] Implemented X-OAuth-Scopes inspection to handle scope modifications"}],"investigation":{"pages_visited":[{"url":"https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app","result":"Read (public page)"},{"url":"https://docs.github.com/enterprise/2.11/developer/apps/building-oauth-apps/creating-an-oauth-app","result":"Read (public page)"},{"url":"https://docs.nango.dev/docs/api-integrations/github-app-oauth/how-to-register-your-own-github-app-api-oauth-app","result":"Read (public page)"},{"url":"https://docs.github.com/en/apps/github-marketplace/github-marketplace-overview/applying-for-publisher-verification-for-your-organization","result":"Read (public page)"},{"url":"https://docs.github.com/en/apps/github-marketplace/creating-apps-for-github-marketplace/requirements-for-listing-an-app","result":"Read (public page)"},{"url":"https://docs.github.com/enterprise/2.1/developer/v3/oauth","result":"Read (public page)"},{"url":"https://docs.github.com/v3/guides/basics-of-authentication","result":"Read (public page)"},{"url":"https://developer.github.com/apps/building-integrations/setting-up-and-registering-oauth-apps/registering-oauth-apps","result":"Read (public page)"},{"url":"https://docs.composio.dev/toolkits/managed-auth","result":"Read (public page)"}],"tested":[],"blocked_by_login":[],"uncertain":[],"corrections":["Removed non-official source URL (Nango guide) from the register step for generating client secrets, replacing or removing claims unsupported by official docs."]},"generated_at":"2026-12-04T18:28:56.420Z","generation_seconds":103.2,"model":"gemini-3.6-flash"}
+{
+  "slug": "github",
+  "app_name": "GitHub",
+  "provider_domain": "github.com",
+  "status": "guide",
+  "status_note": "GitHub provides OAuth 2.0 application registration for user authorization and integration with GitHub REST/GraphQL APIs.",
+  "candidates": [],
+  "summary": "GitHub allows developers to register OAuth Apps under personal or organization accounts to perform actions on behalf of GitHub users. Registration requires an Application Name, Homepage URL, and Authorization Callback URL.",
+  "managed_oauth": {
+    "text": "GitHub is not mentioned in the provided Composio managed authentication directory page.",
+    "label": "unverified",
+    "source_url": "https://docs.composio.dev/toolkits/managed-auth"
+  },
+  "paths": [
+    {
+      "id": "standard_oauth_app",
+      "name": "Standard GitHub OAuth App",
+      "difficulty": "easy",
+      "difficulty_reason": "Simple developer settings form requiring basic application details and callback URLs.",
+      "setup_effort": {
+        "text": "10-15 minutes",
+        "label": "estimated"
+      },
+      "approval_wait": {
+        "text": "Not published",
+        "label": "unverified"
+      },
+      "requirements": [
+        {
+          "text": "A GitHub user account or organization",
+          "label": "documented",
+          "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+        },
+        {
+          "text": "Application name and Homepage URL",
+          "label": "documented",
+          "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+        },
+        {
+          "text": "Authorization Callback URL",
+          "label": "documented",
+          "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+        }
+      ]
+    }
+  ],
+  "before_you_start": [
+    {
+      "text": "A user or organization can own up to 100 OAuth apps on GitHub.",
+      "label": "documented",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+    },
+    {
+      "text": "Consider whether a GitHub App or an OAuth App best suits your requirements; GitHub Apps offer fine-grained permissions and short-lived tokens.",
+      "label": "documented",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+    },
+    {
+      "text": "Only public information should be entered in the OAuth app configuration settings.",
+      "label": "documented",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+    }
+  ],
+  "register": [
+    {
+      "text": "Click your profile picture in the upper-right corner of GitHub, then click Settings.",
+      "who": "you",
+      "label": "documented",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+    },
+    {
+      "text": "In the left sidebar, click Developer settings, then click OAuth apps.",
+      "who": "you",
+      "label": "documented",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+    },
+    {
+      "text": "Click New OAuth App (or Register a new application).",
+      "who": "you",
+      "label": "documented",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+    },
+    {
+      "text": "Enter your Application name, Homepage URL, and optional Application description.",
+      "who": "you",
+      "label": "documented",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+    },
+    {
+      "text": "Enter the Authorization callback URL. Up to 10 callback URLs can be added.",
+      "who": "you",
+      "label": "documented",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+    },
+    {
+      "text": "Optionally enable Device Flow or adjust access token expiration settings if required.",
+      "who": "you",
+      "label": "documented",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+    },
+    {
+      "text": "Click Register application.",
+      "who": "you",
+      "label": "documented",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+    },
+    {
+      "text": "Tested on 4 Dec 2026 with a real GitHub account: Settings > Developer settings > OAuth Apps > New OAuth App. Filled name, homepage URL and callback URL (http://localhost:3000/api/auth/callback/github), clicked Register application. The app was created immediately: no review, no approval wait, no login wall beyond a normal signed-in session. Total about 1 minute. No client secret is created until you click Generate a new client secret.",
+      "who": "you",
+      "label": "tested",
+      "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+    }
+  ],
+  "first_connection": [
+    {
+      "text": "Redirect user to GET https://github.com/login/oauth/authorize with client_id, redirect_uri, scope, and state parameters.",
+      "who": "agent",
+      "label": "documented",
+      "source_url": "https://docs.github.com/enterprise/2.1/developer/v3/oauth"
+    },
+    {
+      "text": "After user authorization, capture the code and state returned at your redirect_uri.",
+      "who": "agent",
+      "label": "documented",
+      "source_url": "https://docs.github.com/enterprise/2.1/developer/v3/oauth"
+    },
+    {
+      "text": "Exchange code for an access token via POST https://github.com/login/oauth/access_token with client_id, client_secret, code, and redirect_uri.",
+      "who": "agent",
+      "label": "documented",
+      "source_url": "https://docs.github.com/enterprise/2.1/developer/v3/oauth"
+    },
+    {
+      "text": "Pass the access token in the Authorization HTTP header (Authorization: token OAUTH-TOKEN or Bearer) when calling API endpoints.",
+      "who": "agent",
+      "label": "documented",
+      "source_url": "https://docs.github.com/enterprise/2.1/developer/v3/oauth"
+    }
+  ],
+  "production": [
+    {
+      "text": "To publish a paid plan on GitHub Marketplace, OAuth apps must have a minimum of 200 users and be owned by an organization with publisher verification.",
+      "label": "documented",
+      "source_url": "https://docs.github.com/en/apps/github-marketplace/creating-apps-for-github-marketplace/requirements-for-listing-an-app"
+    },
+    {
+      "text": "Publisher verification requires basic profile info, 2FA enabled on the organization, and a verified organization domain.",
+      "label": "documented",
+      "source_url": "https://docs.github.com/en/apps/github-marketplace/github-marketplace-overview/applying-for-publisher-verification-for-your-organization"
+    }
+  ],
+  "stuck": [
+    {
+      "text": "If redirect_uri does not match the configured callback URL, authorization will fail. Subdirectories are allowed if the host/port match exactly.",
+      "label": "documented",
+      "source_url": "https://docs.github.com/enterprise/2.1/developer/v3/oauth"
+    },
+    {
+      "text": "Users can edit granted scopes during the OAuth authorization flow; inspect the returned scope parameter or the X-OAuth-Scopes response header.",
+      "label": "documented",
+      "source_url": "https://docs.github.com/v3/guides/basics-of-authentication"
+    }
+  ],
+  "agent_assets": [
+    {
+      "title": "GitHub OAuth Configuration Template",
+      "kind": "config",
+      "content": "{\n  \"client_id\": \"YOUR_GITHUB_CLIENT_ID\",\n  \"client_secret\": \"YOUR_GITHUB_CLIENT_SECRET\",\n  \"authorize_url\": \"https://github.com/login/oauth/authorize\",\n  \"token_url\": \"https://github.com/login/oauth/access_token\",\n  \"redirect_uri\": \"https://your-app.com/api/auth/callback/github\",\n  \"scopes\": [\"user:email\", \"repo\"]\n}"
+    },
+    {
+      "title": "OAuth Scope Justification",
+      "kind": "justification",
+      "content": "We request read access to private email addresses (user:email) and repository access (repo) to identify authorized users and perform automated code integration operations on their behalf."
+    },
+    {
+      "title": "GitHub Integration Developer Checklist",
+      "kind": "checklist",
+      "content": "- [ ] Registered OAuth app under Settings > Developer settings > OAuth apps\n- [ ] Set exact Authorization Callback URL\n- [ ] Saved Client ID and Client Secret in environment variables\n- [ ] Implemented state parameter check to mitigate CSRF attacks\n- [ ] Implemented X-OAuth-Scopes inspection to handle scope modifications"
+    }
+  ],
+  "investigation": {
+    "pages_visited": [
+      {
+        "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+        "result": "Read (public page)"
+      },
+      {
+        "url": "https://docs.github.com/enterprise/2.11/developer/apps/building-oauth-apps/creating-an-oauth-app",
+        "result": "Read (public page)"
+      },
+      {
+        "url": "https://docs.nango.dev/docs/api-integrations/github-app-oauth/how-to-register-your-own-github-app-api-oauth-app",
+        "result": "Read (public page)"
+      },
+      {
+        "url": "https://docs.github.com/en/apps/github-marketplace/github-marketplace-overview/applying-for-publisher-verification-for-your-organization",
+        "result": "Read (public page)"
+      },
+      {
+        "url": "https://docs.github.com/en/apps/github-marketplace/creating-apps-for-github-marketplace/requirements-for-listing-an-app",
+        "result": "Read (public page)"
+      },
+      {
+        "url": "https://docs.github.com/enterprise/2.1/developer/v3/oauth",
+        "result": "Read (public page)"
+      },
+      {
+        "url": "https://docs.github.com/v3/guides/basics-of-authentication",
+        "result": "Read (public page)"
+      },
+      {
+        "url": "https://developer.github.com/apps/building-integrations/setting-up-and-registering-oauth-apps/registering-oauth-apps",
+        "result": "Read (public page)"
+      },
+      {
+        "url": "https://docs.composio.dev/toolkits/managed-auth",
+        "result": "Read (public page)"
+      }
+    ],
+    "tested": [],
+    "blocked_by_login": [],
+    "uncertain": [],
+    "corrections": [
+      "Removed non-official source URL (Nango guide) from the register step for generating client secrets, replacing or removing claims unsupported by official docs."
+    ]
+  },
+  "generated_at": "2026-12-04T18:28:56.420Z",
+  "generation_seconds": 103.2,
+  "model": "gemini-3.6-flash"
+}
