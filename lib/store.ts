@@ -1,0 +1,44 @@
+import { put, list } from "@vercel/blob";
+import { promises as fs } from "fs";
+import path from "path";
+import { Guide } from "./schema";
+
+const useBlob = !!process.env.BLOB_READ_WRITE_TOKEN;
+const dir = path.join(process.cwd(), ".guides-local");
+const seedDir = path.join(process.cwd(), "seed");
+
+export async function saveGuide(g: Guide) {
+  const body = JSON.stringify(g);
+  if (useBlob) {
+    await put(`guides/${g.slug}.json`, body, { access: "public", addRandomSuffix: false, allowOverwrite: true, contentType: "application/json" });
+  } else {
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dir, `${g.slug}.json`), body);
+  }
+}
+
+async function readSeed(slug: string): Promise<Guide | null> {
+  try { return JSON.parse(await fs.readFile(path.join(seedDir, `${slug}.json`), "utf8")); } catch { return null; }
+}
+
+export async function getGuide(slug: string): Promise<Guide | null> {
+  if (!/^[a-z0-9-]{1,60}$/.test(slug)) return null;
+  const seeded = await readSeed(slug);
+  if (seeded) return seeded;
+  if (useBlob) {
+    const r = await list({ prefix: `guides/${slug}.json`, limit: 1 });
+    if (!r.blobs[0]) return null;
+    const res = await fetch(r.blobs[0].url, { cache: "no-store" });
+    return res.ok ? ((await res.json()) as Guide) : null;
+  }
+  try { return JSON.parse(await fs.readFile(path.join(dir, `${slug}.json`), "utf8")); } catch { return null; }
+}
+
+export async function listLibrary(): Promise<Guide[]> {
+  try {
+    const files = await fs.readdir(seedDir);
+    const out: Guide[] = [];
+    for (const f of files) if (f.endsWith(".json")) out.push(JSON.parse(await fs.readFile(path.join(seedDir, f), "utf8")));
+    return out;
+  } catch { return []; }
+}
