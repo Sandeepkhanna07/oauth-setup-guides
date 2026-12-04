@@ -101,3 +101,12 @@ pre{background:#101827;color:#e5e7eb;padding:16px;border-radius:12px;overflow:au
  .jstage:before{left:-27px;width:10px;height:10px}
  .steps:before{left:32px}
 }
+
+.share{background:#fff;color:var(--acc);border:1.5px solid var(--acc);padding:8px 16px;font-size:15px;border-radius:10px}
+.titlerow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.titlerow h1{margin:0 0 10px}
+.top div a:last-child{margin-left:auto;font-weight:500;font-size:15px;color:var(--acc)}
+.table{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0}
+.table th,.table td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.table th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.tw{overflow-x:auto}

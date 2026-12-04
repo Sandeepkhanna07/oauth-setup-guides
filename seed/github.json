@@ -116,25 +116,25 @@
    "text": "Redirect user to GET https://github.com/login/oauth/authorize with client_id, redirect_uri, scope, and state parameters.",
    "who": "agent",
    "label": "documented",
-   "source_url": "https://docs.github.com/enterprise/2.1/developer/v3/oauth"
+   "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps"
   },
   {
    "text": "After user authorization, capture the code and state returned at your redirect_uri.",
    "who": "agent",
    "label": "documented",
-   "source_url": "https://docs.github.com/enterprise/2.1/developer/v3/oauth"
+   "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps"
   },
   {
    "text": "Exchange code for an access token via POST https://github.com/login/oauth/access_token with client_id, client_secret, code, and redirect_uri.",
    "who": "agent",
    "label": "documented",
-   "source_url": "https://docs.github.com/enterprise/2.1/developer/v3/oauth"
+   "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps"
   },
   {
-   "text": "Pass the access token in the Authorization HTTP header (Authorization: token OAUTH-TOKEN or Bearer) when calling API endpoints.",
+   "text": "Pass the access token in the Authorization header (Authorization: Bearer OAUTH-TOKEN) when calling API endpoints.",
    "who": "agent",
    "label": "documented",
-   "source_url": "https://docs.github.com/enterprise/2.1/developer/v3/oauth"
+   "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps"
   }
  ],
  "production": [
@@ -151,14 +151,14 @@
  ],
  "stuck": [
   {
-   "text": "If redirect_uri does not match the configured callback URL, authorization will fail. Subdirectories are allowed if the host/port match exactly.",
+   "text": "The redirect_uri must exactly match a callback URL configured in your app, unless wildcard matching is enabled for that callback URL. Wildcard matching lets any subdirectory of the callback path through, so enable it only if you need it.",
    "label": "documented",
-   "source_url": "https://docs.github.com/enterprise/2.1/developer/v3/oauth"
+   "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps"
   },
   {
    "text": "Users can edit granted scopes during the OAuth authorization flow; inspect the returned scope parameter or the X-OAuth-Scopes response header.",
    "label": "documented",
-   "source_url": "https://docs.github.com/v3/guides/basics-of-authentication"
+   "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps"
   }
  ],
  "agent_assets": [
@@ -186,7 +186,7 @@
    },
    {
     "url": "https://docs.github.com/enterprise/2.11/developer/apps/building-oauth-apps/creating-an-oauth-app",
-    "result": "Read (public page)"
+    "result": "Read, but it is an archived or old-version page. Not relied on for current claims."
    },
    {
     "url": "https://docs.nango.dev/docs/api-integrations/github-app-oauth/how-to-register-your-own-github-app-api-oauth-app",
@@ -202,26 +202,41 @@
    },
    {
     "url": "https://docs.github.com/enterprise/2.1/developer/v3/oauth",
-    "result": "Read (public page)"
+    "result": "Read, but it is an archived or old-version page. Not relied on for current claims."
    },
    {
     "url": "https://docs.github.com/v3/guides/basics-of-authentication",
-    "result": "Read (public page)"
+    "result": "Read, but it is an archived or old-version page. Not relied on for current claims."
    },
    {
     "url": "https://developer.github.com/apps/building-integrations/setting-up-and-registering-oauth-apps/registering-oauth-apps",
-    "result": "Read (public page)"
+    "result": "Read, but it is an archived or old-version page. Not relied on for current claims."
    },
    {
     "url": "https://docs.composio.dev/toolkits/managed-auth",
     "result": "Read (public page)"
+   },
+   {
+    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+    "result": "Read (public page). Re-checked after review; replaced the archived page as the source for the first-connection steps."
+   },
+   {
+    "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps",
+    "result": "Read (public page). Source for the scope-editing claim."
    }
   ],
-  "tested": [],
+  "tested": [
+   "Registered a real OAuth App on github.com on 4 Dec 2026 (Settings > Developer settings > OAuth Apps > New OAuth App). Name, homepage URL and localhost callback URL only. Created immediately: no review, no approval wait. About 1 minute. No client secret was generated and no authorization flow was run."
+  ],
   "blocked_by_login": [],
-  "uncertain": [],
+  "uncertain": [
+   "Approval wait: GitHub does not publish one for plain OAuth App registration. We saw none in our test, but that is one account on one day.",
+   "Whether a managed OAuth option exists in Composio for GitHub: the directory page we read does not mention it, which is not proof either way."
+  ],
   "corrections": [
-   "Removed non-official source URL (Nango guide) from the register step for generating client secrets, replacing or removing claims unsupported by official docs."
+   "Removed non-official source URL (Nango guide) from the register step for generating client secrets, replacing or removing claims unsupported by official docs.",
+   "Found on review: five first-connection claims were labelled Documented but pointed to an archived GitHub Enterprise Server 2.1 page. We re-read the current GitHub page and re-pointed them. One claim was out of date: the old page said subdirectories of a callback URL are allowed; the current page says that applies only when wildcard matching is enabled. The text now says so.",
+   "Not tested: the authorization flow itself (redirect, code exchange, token use). Those steps are Documented from the current page, not run by us."
   ]
  },
  "generated_at": "2026-12-04T18:28:56.420Z",

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getGuide } from "@/lib/store";
 import PathView from "./PathView";
 import Copy from "../../Copy";
+import Share from "../../Share";
 import { Lab, Src, Legend, Item } from "../../ui";
 import type { Claim, Guide } from "@/lib/schema";
 export const dynamic = "force-dynamic";
@@ -53,7 +54,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   return (
     <>
       <a className="back" href="/">&larr; All guides</a>
-      <h1>{g.app_name}</h1>
+      <div className="titlerow"><h1>{g.app_name}</h1><Share title={`${g.app_name} OAuth setup guide`} /></div>
       <p className="meta">
         {g.provider_domain && <>{g.provider_domain} &middot; </>}sources read {g.generated_at.slice(0, 10)}
         {g.generation_seconds ? ` · researched in ${g.generation_seconds}s` : ""}
@@ -79,7 +80,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
       <h2>The journey</h2>
       <div className="journey">
         {hasStart && (
-          <Stage pin="Start" title="Before you register" sub="Check the shortcut first, then get what you need ready.">
+          <Stage pin="Start" title="Before you register" sub="We check Composio's managed OAuth directory first, because a managed app would let you skip registering your own. Then get what you need ready.">
             {g.managed_oauth && <ul className="list"><Item c={g.managed_oauth} /></ul>}
             <Claims c={g.before_you_start} />
           </Stage>

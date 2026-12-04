@@ -1,6 +1,6 @@
 # OAuth Setup Guides
 
-Live: https://oauth-setup-guides-mu.vercel.app
+Live: https://oauth-setup-guides-mu.vercel.app (what we checked, corrected and could not verify: /checked)
 
 Type an app name or website. An agent reads public developer pages and writes a guide: whether you need your own OAuth app, how long it takes, what can block you, and ready-to-use assets (config block, scope justification, support email). Every claim carries an evidence label and a source link.
 
@@ -49,8 +49,9 @@ First resolve the provider's official developer domain (one cheap search, then a
 - Single-character names such as X are now accepted.
 - Corrected: the model first output free-text where the schema wanted structured claims, so Gmail failed. A tolerant normalizer fixed it.
 - Corrected: the audit pass removed a non-official source from the GitHub guide.
+- Found on review: five GitHub first-connection claims cited an archived GitHub Enterprise Server 2.1 page. Re-read the current page, re-pointed them, and fixed one claim that had changed (callback subdirectories need wildcard matching).
 - The Composio directory check often returns "not mentioned". Absence from that page proves nothing, so it is always labelled Unverified (enforced in code and in all seeded guides).
-- Audit of labels: all 26 Documented claims in the Gmail guide were downgraded to Unverified because the search returned only third-party pages. Only the GitHub and Razorpay guides keep Documented claims from provider pages.
+- Gmail's first version found only third-party pages and had 0 Documented claims. After the official-domain step it has 21 (developers.google.com).
 - Community forum pages (e.g. devforum.zoom.us) are user posts, so they never earn Documented either.
 - Corrected after review: Gmail's review-time claim and the "not in Composio directory" claims were first labelled Documented. Both are now Unverified.
 - Approval waits are almost never published. Gmail's came only from a third-party page. Other guides say "Not published".
@@ -61,4 +62,5 @@ First resolve the provider's official developer domain (one cheap search, then a
 - Rate limiting is in-memory per serverless instance, so it is best-effort, not a hard guarantee. A shared store would fix it.
 - Reads public pages only. Console-only steps and app-review outcomes are not visible to it.
 - Only GitHub registration was tested hands-on. Everything else is documented or unverified.
-- Generated guides are public and shareable by link. No accounts.
+- Generated guides are public and shareable by link (each guide has a Share button). No accounts.
+- Only one provider action was attempted hands-on (GitHub registration). The rest is reading public pages, labelled Documented or Unverified.
