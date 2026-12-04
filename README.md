@@ -49,6 +49,7 @@ Tavily search for official developer docs, fetch up to 8 to 9 pages (capped at 9
 ## Limitations
 - Free Gemini latency: guides take 30 to 110 seconds.
 - Transient model errors can fail a run. Retry.
+- Rate limiting is in-memory per serverless instance, so it is best-effort, not a hard guarantee. A shared store would fix it.
 - Reads public pages only. Console-only steps and app-review outcomes are not visible to it.
 - Only GitHub registration was tested hands-on. Everything else is documented or unverified.
 - Generated guides are public and shareable by link. No accounts.
