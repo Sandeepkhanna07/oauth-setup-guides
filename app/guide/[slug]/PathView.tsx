@@ -1,21 +1,53 @@
 "use client";
 import { useState } from "react";
 import type { Guide } from "@/lib/schema";
+import { Lab, Src } from "../../ui";
 
 export default function PathView({ paths }: { paths: Guide["paths"] }) {
   const [i, setI] = useState(0);
   const p = paths[i];
-  const Item = ({ c }: { c: { text: string; label: string; source_url?: string; note?: string } }) => (<li><span className={`lab ${c.label}`}>{c.label}</span>{c.text}{c.source_url && <> <a href={c.source_url} target="_blank" rel="noopener noreferrer">source</a></>}{c.note && <span className="mut"> ({c.note})</span>}</li>);
   return (
     <div className="card">
-      {paths.length > 1 && <div className="tabs"><p className="mut" style={{ margin: "0 0 6px" }}>What are you building?</p>{paths.map((x, k) => <button key={x.id} className={k === i ? "on" : ""} onClick={() => setI(k)}>{x.name}</button>)}</div>}
-      <p><span className={`badge ${p.difficulty}`}>{p.difficulty}</span> {p.difficulty_reason}</p>
-      <ul>
-        <li><b>Setup effort:</b> <Item c={p.setup_effort} /></li>
-        <li><b>Approval wait:</b> <Item c={p.approval_wait} /></li>
-      </ul>
-      <b>Requirements for this path</b>
-      <ul>{p.requirements.map((r, k) => <Item key={k} c={r} />)}</ul>
+      <div className="glance">
+        <div className="tile">
+          <div className="k">How hard</div>
+          <div className="v"><span className={`badge ${p.difficulty}`}>{p.difficulty}</span></div>
+        </div>
+        <div className="tile">
+          <div className="k">Your effort</div>
+          <div className="v">{p.setup_effort.text}</div>
+          <Lab l={p.setup_effort.label} /><Src url={p.setup_effort.source_url} />
+        </div>
+        <div className="tile">
+          <div className="k">Approval wait</div>
+          <div className="v">{p.approval_wait.text}</div>
+          <Lab l={p.approval_wait.label} /><Src url={p.approval_wait.source_url} />
+        </div>
+      </div>
+      {paths.length > 1 && (
+        <>
+          <p className="q">Pick what you are building:</p>
+          <div className="tabs">
+            {paths.map((x, k) => (
+              <button type="button" key={x.id} className={k === i ? "on" : ""} onClick={() => setI(k)}>{x.name}</button>
+            ))}
+          </div>
+        </>
+      )}
+      <p className="mut" style={{ margin: "10px 0 0" }}>{p.difficulty_reason}</p>
+      {p.requirements.length > 0 && (
+        <>
+          <p className="q">What this path needs:</p>
+          <ul className="list">
+            {p.requirements.map((r, k) => (
+              <li className="item" key={k}>
+                <div>{r.text}</div>
+                <div className="tags"><Lab l={r.label} /><Src url={r.source_url} />{r.note && <span className="note">{r.note}</span>}</div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </div>
   );
 }

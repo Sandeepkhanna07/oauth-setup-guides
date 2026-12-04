@@ -1,11 +1,17 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function Generator() {
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
   const [log, setLog] = useState<string[]>([]);
   const [err, setErr] = useState("");
+
+  // Pre-fill from ?q= example chips on the home page.
+  useEffect(() => {
+    const v = new URLSearchParams(window.location.search).get("q");
+    if (v) setQ(v.slice(0, 80));
+  }, []);
 
   async function go(e: React.FormEvent) {
     e.preventDefault();
@@ -31,12 +37,29 @@ export default function Generator() {
   return (
     <form onSubmit={go}>
       <div className="row">
-        <input type="text" value={q} onChange={(e) => setQ(e.target.value)} maxLength={80} placeholder="App name or website, e.g. Notion or notion.so" aria-label="App name or website" />
-        <button disabled={busy || q.trim().length < 2}>{busy ? "Working..." : "Generate guide"}</button>
+        <input type="text" value={q} onChange={(e) => setQ(e.target.value)} maxLength={80}
+          placeholder="An app name or website, like Figma or figma.com" aria-label="App name or website" />
+        <button disabled={busy || q.trim().length < 2}>{busy ? "Working on it..." : "Write my guide"}</button>
       </div>
-      <div className="notice">Enter only a public app name or website. Do not enter passwords, API keys, private URLs or confidential information. Everything you enter goes to a free AI service.</div>
-      {log.length > 0 && <ul className="mut">{log.map((l, i) => <li key={i}>{l}</li>)}</ul>}
-      {err && <p role="alert" style={{ color: "#b91c1c" }}>{err}</p>}
+      <div className="notice">
+        Enter only a public app name or website. No passwords, API keys or private links.
+        What you type is sent to a free AI service to do the research.
+      </div>
+      {log.length > 0 && (
+        <div className="prog" aria-live="polite">
+          {log.map((l, i) => {
+            const last = i === log.length - 1;
+            return (
+              <div key={i} className={`stage ${last && busy ? "now" : "done"}`}>
+                <span className="dot">{last && busy ? "" : "✓"}</span>
+                <span>{l}</span>
+              </div>
+            );
+          })}
+          {busy && <p className="mut small" style={{ margin: "8px 0 0 34px" }}>Reading public developer pages. This usually takes 20 to 100 seconds.</p>}
+        </div>
+      )}
+      {err && <p className="err" role="alert">{err}</p>}
     </form>
   );
 }
