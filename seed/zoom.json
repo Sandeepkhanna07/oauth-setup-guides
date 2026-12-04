@@ -7,7 +7,7 @@
  "candidates": [],
  "summary": "Zoom offers two primary OAuth pathways: General OAuth Apps using standard OAuth 2.0 authorization code grant to access user or account data with user/admin consent, and Server-to-Server OAuth Apps using account credentials (grant_type=account_credentials) for direct backend-to-backend access without user interaction.",
  "managed_oauth": {
-  "text": "Zoom is not listed in the Composio managed authentication directory page text.",
+  "text": "We could not confirm whether a managed OAuth option exists for this app. The Composio directory page we read does not mention it, which is not proof either way. Check the Composio toolkit list before registering your own app.",
   "label": "unverified",
   "source_url": "https://docs.composio.dev/toolkits/managed-auth"
  },

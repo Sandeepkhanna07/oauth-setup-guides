@@ -7,7 +7,7 @@
  "candidates": [],
  "summary": "HubSpot uses OAuth 2.0 Authorization Code Grant for applications installed across multiple HubSpot accounts or listed on the HubSpot Marketplace. Developers create apps via the HubSpot CLI (`hs project create`), configure scopes and redirect URLs in `app-hsmeta.json`, obtain Client ID and Client Secret, send users to HubSpot's authorization endpoint, and exchange the authorization code for access and refresh tokens.",
  "managed_oauth": {
-  "text": "HubSpot is not mentioned in the provided Composio managed auth directory page.",
+  "text": "We could not confirm whether a managed OAuth option exists for this app. The Composio directory page we read does not mention it, which is not proof either way. Check the Composio toolkit list before registering your own app.",
   "label": "unverified",
   "source_url": "https://docs.composio.dev/toolkits/managed-auth"
  },

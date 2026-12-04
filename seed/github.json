@@ -7,7 +7,7 @@
  "candidates": [],
  "summary": "GitHub allows developers to register OAuth Apps under personal or organization accounts to perform actions on behalf of GitHub users. Registration requires an Application Name, Homepage URL, and Authorization Callback URL.",
  "managed_oauth": {
-  "text": "GitHub is not mentioned in the provided Composio managed authentication directory page.",
+  "text": "We could not confirm whether a managed OAuth option exists for this app. The Composio directory page we read does not mention it, which is not proof either way. Check the Composio toolkit list before registering your own app.",
   "label": "unverified",
   "source_url": "https://docs.composio.dev/toolkits/managed-auth"
  },

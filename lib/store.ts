@@ -2,7 +2,7 @@ import { put, list } from "@vercel/blob";
 import { promises as fs } from "fs";
 import path from "path";
 import { Guide } from "./schema";
-import { downgradeThirdParty, cleanCorrections } from "./labels";
+import { downgradeThirdParty, cleanCorrections, softenManaged } from "./labels";
 
 const useBlob = !!process.env.BLOB_READ_WRITE_TOKEN;
 const dir = path.join(process.cwd(), ".guides-local");
@@ -32,6 +32,7 @@ function downgrade(g: any): any {
   };
   walk(g);
   cleanCorrections(g, downgradeThirdParty(g));
+  softenManaged(g);
   if (g?.managed_oauth && g.managed_oauth.label === "documented") g.managed_oauth.label = "unverified";
   return g;
 }
@@ -39,7 +40,7 @@ function downgrade(g: any): any {
 export async function getGuide(slug: string): Promise<Guide | null> {
   if (!/^[a-z0-9-]{1,60}$/.test(slug)) return null;
   const seeded = await readSeed(slug);
-  if (seeded) return seeded;
+  if (seeded) return downgrade(seeded);
   if (useBlob) {
     const r = await list({ prefix: `guides/${slug}.json`, limit: 1 });
     if (!r.blobs[0]) return null;
@@ -53,7 +54,7 @@ export async function listLibrary(): Promise<Guide[]> {
   try {
     const files = await fs.readdir(seedDir);
     const out: Guide[] = [];
-    for (const f of files) if (f.endsWith(".json")) out.push(JSON.parse(await fs.readFile(path.join(seedDir, f), "utf8")));
+    for (const f of files) if (f.endsWith(".json")) out.push(downgrade(JSON.parse(await fs.readFile(path.join(seedDir, f), "utf8"))));
     if (useBlob) {
       try {
         const r = await list({ prefix: "guides/", limit: 50 });

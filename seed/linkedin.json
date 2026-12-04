@@ -1,1 +1,154 @@
-{"slug":"linkedin","app_name":"LinkedIn","provider_domain":"learn.microsoft.com","status":"guide","status_note":"LinkedIn provides standard OAuth 2.0 via Authorization Code Flow (3-legged) and Client Credentials Flow (2-legged).","candidates":[],"summary":"LinkedIn allows developers to integrate OAuth 2.0 authentication using either 3-legged authorization code flow for member-specific API access or 2-legged client credentials flow for non-member specific API access.","managed_oauth":{"text":"Composio directory page text does not mention LinkedIn, so custom OAuth app registration is required.","label":"unverified","source_url":"https://docs.composio.dev/toolkits/managed-auth"},"paths":[{"id":"authorization-code-flow","name":"3-Legged OAuth (Authorization Code Flow)","difficulty":"medium","difficulty_reason":"Requires registering an app on the LinkedIn Developer Portal, configuring redirect URIs, handling the authorization code exchange, and managing token refreshes.","setup_effort":{"text":"Moderate setup required including developer account registration, app creation, and credential configuration.","label":"estimated"},"approval_wait":{"text":"Not published","label":"unverified","note":"No source page supports this step; treat it as general guidance."},"requirements":[{"text":"A LinkedIn Developer application with a Client ID and Client Secret.","label":"documented","source_url":"https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow"},{"text":"Configured HTTPS redirect URL matching the Developer Portal settings.","label":"documented","source_url":"https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow"}]}],"before_you_start":[{"text":"Ensure you have a registered application in the LinkedIn Developer Portal to obtain your Client ID and Client Secret.","label":"documented","source_url":"https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow"}],"register":[{"text":"Create an application or select an existing one in the LinkedIn Developer Portal.","who":"you","label":"documented","source_url":"https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow"},{"text":"Add your server's absolute HTTPS redirect URL under the Auth section of your app configuration.","who":"you","label":"documented","source_url":"https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow"}],"first_connection":[{"text":"Redirect the user's browser to https://www.linkedin.com/oauth/v2/authorization with response_type=code, client_id, redirect_uri, scope, and optional state.","who":"you","label":"unverified"},{"text":"Receive the authorization code at your redirect URI and send a POST request to https://www.linkedin.com/oauth/v2/accessToken with grant_type=authorization_code, client_id, client_secret, code, and redirect_uri.","who":"you","label":"unverified"}],"production":[{"text":"Access tokens for 3-legged OAuth last 60 days, and refresh tokens last 1 year. Implement automatic token refreshing to maintain access without re-prompting users.","label":"documented","source_url":"https://learn.microsoft.com/en-us/linkedin/consumer/integrations/verified-on-linkedin/api-reference/authentication"}],"stuck":[{"text":"Ensure your redirect URLs match character-for-character between your code and the LinkedIn Developer Portal settings.","label":"documented","source_url":"https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow"}],"agent_assets":[{"title":"Redirect URL Configuration","kind":"config","content":"https://your-app-domain.com/auth/linkedin/callback"},{"title":"Scope Justification","kind":"justification","content":"Our application requests liteprofile and w_member_social scopes solely to enable users to authenticate via their LinkedIn account and share authorized updates to their feed on their behalf."},{"title":"Provider Support Contact","kind":"support_email","content":"Subject: Inquiry regarding LinkedIn API OAuth integration\n\nHello LinkedIn Developer Support,\n\nWe are integrating LinkedIn OAuth authentication for our application (Client ID: {YOUR_CLIENT_ID}) and require assistance regarding our app configuration and scope approvals.\n\nThank you,\n{Your Name}"}],"investigation":{"pages_visited":[{"url":"https://learn.microsoft.com/en-us/linkedin/shared/authentication/sample-applications","result":"Read (public page)"},{"url":"https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow","result":"Read (public page)"},{"url":"https://learn.microsoft.com/en-us/linkedin/shared/authentication/client-credentials-flow","result":"Read (public page)"},{"url":"https://learn.microsoft.com/en-us/power-pages/security/authentication/oauth2-linkedin","result":"Read (public page)"},{"url":"https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review?view=li-lms-2026-10","result":"Read (public page)"},{"url":"https://learn.microsoft.com/en-us/linkedin/consumer/integrations/verified-on-linkedin/api-reference/verification-report","result":"Read (public page)"},{"url":"https://learn.microsoft.com/en-us/linkedin/consumer/integrations/verified-on-linkedin/api-reference/authentication","result":"Read (public page)"},{"url":"https://learn.microsoft.com/linkedin/consumer/integrations/verified-on-linkedin/api-reference/authentication","result":"Read (public page)"},{"url":"https://docs.composio.dev/toolkits/managed-auth","result":"Read (public page)"}],"tested":[],"blocked_by_login":[],"uncertain":[],"corrections":[]},"generated_at":"2026-12-04T19:21:12.233Z","generation_seconds":18.9,"model":"gemini-3.6-flash"}
+{
+ "slug": "linkedin",
+ "app_name": "LinkedIn",
+ "provider_domain": "learn.microsoft.com",
+ "status": "guide",
+ "status_note": "LinkedIn provides standard OAuth 2.0 via Authorization Code Flow (3-legged) and Client Credentials Flow (2-legged).",
+ "candidates": [],
+ "summary": "LinkedIn allows developers to integrate OAuth 2.0 authentication using either 3-legged authorization code flow for member-specific API access or 2-legged client credentials flow for non-member specific API access.",
+ "managed_oauth": {
+  "text": "We could not confirm whether a managed OAuth option exists for this app. The Composio directory page we read does not mention it, which is not proof either way. Check the Composio toolkit list before registering your own app.",
+  "label": "unverified",
+  "source_url": "https://docs.composio.dev/toolkits/managed-auth"
+ },
+ "paths": [
+  {
+   "id": "authorization-code-flow",
+   "name": "3-Legged OAuth (Authorization Code Flow)",
+   "difficulty": "medium",
+   "difficulty_reason": "Requires registering an app on the LinkedIn Developer Portal, configuring redirect URIs, handling the authorization code exchange, and managing token refreshes.",
+   "setup_effort": {
+    "text": "Moderate setup required including developer account registration, app creation, and credential configuration.",
+    "label": "estimated"
+   },
+   "approval_wait": {
+    "text": "Not published",
+    "label": "unverified",
+    "note": "No source page supports this step; treat it as general guidance."
+   },
+   "requirements": [
+    {
+     "text": "A LinkedIn Developer application with a Client ID and Client Secret.",
+     "label": "documented",
+     "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow"
+    },
+    {
+     "text": "Configured HTTPS redirect URL matching the Developer Portal settings.",
+     "label": "documented",
+     "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow"
+    }
+   ]
+  }
+ ],
+ "before_you_start": [
+  {
+   "text": "Ensure you have a registered application in the LinkedIn Developer Portal to obtain your Client ID and Client Secret.",
+   "label": "documented",
+   "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow"
+  }
+ ],
+ "register": [
+  {
+   "text": "Create an application or select an existing one in the LinkedIn Developer Portal.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow"
+  },
+  {
+   "text": "Add your server's absolute HTTPS redirect URL under the Auth section of your app configuration.",
+   "who": "you",
+   "label": "documented",
+   "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow"
+  }
+ ],
+ "first_connection": [
+  {
+   "text": "Redirect the user's browser to https://www.linkedin.com/oauth/v2/authorization with response_type=code, client_id, redirect_uri, scope, and optional state.",
+   "who": "you",
+   "label": "unverified"
+  },
+  {
+   "text": "Receive the authorization code at your redirect URI and send a POST request to https://www.linkedin.com/oauth/v2/accessToken with grant_type=authorization_code, client_id, client_secret, code, and redirect_uri.",
+   "who": "you",
+   "label": "unverified"
+  }
+ ],
+ "production": [
+  {
+   "text": "Access tokens for 3-legged OAuth last 60 days, and refresh tokens last 1 year. Implement automatic token refreshing to maintain access without re-prompting users.",
+   "label": "documented",
+   "source_url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/verified-on-linkedin/api-reference/authentication"
+  }
+ ],
+ "stuck": [
+  {
+   "text": "Ensure your redirect URLs match character-for-character between your code and the LinkedIn Developer Portal settings.",
+   "label": "documented",
+   "source_url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow"
+  }
+ ],
+ "agent_assets": [
+  {
+   "title": "Redirect URL Configuration",
+   "kind": "config",
+   "content": "https://your-app-domain.com/auth/linkedin/callback"
+  },
+  {
+   "title": "Scope Justification",
+   "kind": "justification",
+   "content": "Our application requests liteprofile and w_member_social scopes solely to enable users to authenticate via their LinkedIn account and share authorized updates to their feed on their behalf."
+  },
+  {
+   "title": "Provider Support Contact",
+   "kind": "support_email",
+   "content": "Subject: Inquiry regarding LinkedIn API OAuth integration\n\nHello LinkedIn Developer Support,\n\nWe are integrating LinkedIn OAuth authentication for our application (Client ID: {YOUR_CLIENT_ID}) and require assistance regarding our app configuration and scope approvals.\n\nThank you,\n{Your Name}"
+  }
+ ],
+ "investigation": {
+  "pages_visited": [
+   {
+    "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/sample-applications",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/client-credentials-flow",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://learn.microsoft.com/en-us/power-pages/security/authentication/oauth2-linkedin",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review?view=li-lms-2026-10",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/verified-on-linkedin/api-reference/verification-report",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/verified-on-linkedin/api-reference/authentication",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://learn.microsoft.com/linkedin/consumer/integrations/verified-on-linkedin/api-reference/authentication",
+    "result": "Read (public page)"
+   },
+   {
+    "url": "https://docs.composio.dev/toolkits/managed-auth",
+    "result": "Read (public page)"
+   }
+  ],
+  "tested": [],
+  "blocked_by_login": [],
+  "uncertain": [],
+  "corrections": []
+ },
+ "generated_at": "2026-12-04T19:21:12.233Z",
+ "generation_seconds": 18.9,
+ "model": "gemini-3.6-flash"
+}

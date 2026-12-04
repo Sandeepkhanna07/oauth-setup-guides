@@ -7,10 +7,9 @@
  "candidates": [],
  "summary": "Razorpay OAuth allows Technology Partners to securely manage sub-merchant accounts and trigger APIs on their behalf without holding sensitive key secrets. Partner applications are registered via the Razorpay Partner Dashboard. For MCP Server implementations, Razorpay also supports Dynamic Client Registration via an automated `/register` endpoint.",
  "managed_oauth": {
-  "text": "Razorpay is not listed as a supported managed OAuth provider on Composio's directory.",
+  "text": "We could not confirm whether a managed OAuth option exists for this app. The Composio directory page we read does not mention it, which is not proof either way. Check the Composio toolkit list before registering your own app.",
   "label": "unverified",
-  "source_url": "https://docs.composio.dev/toolkits/managed-auth",
-  "note": "Absence from a directory page is not proof. Unverified."
+  "source_url": "https://docs.composio.dev/toolkits/managed-auth"
  },
  "paths": [
   {

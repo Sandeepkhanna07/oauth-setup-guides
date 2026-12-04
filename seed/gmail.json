@@ -7,7 +7,7 @@
  "candidates": [],
  "summary": "Gmail API uses standard OAuth 2.0 authorization for web server and desktop applications. To connect, developers must enable the Gmail API in Google Cloud Console, configure the OAuth consent screen, create OAuth credentials (Client ID and Client Secret), and request the required Gmail scopes.",
  "managed_oauth": {
-  "text": "Gmail is not mentioned in the provided Composio managed auth documentation page text.",
+  "text": "We could not confirm whether a managed OAuth option exists for this app. The Composio directory page we read does not mention it, which is not proof either way. Check the Composio toolkit list before registering your own app.",
   "label": "unverified",
   "source_url": "https://docs.composio.dev/toolkits/managed-auth"
  },
