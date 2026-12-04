@@ -3,7 +3,7 @@
 const hits = new Map<string, number[]>();
 let dayKey = ""; let dayCount = 0;
 
-export const LIMITS = { perIpPerHour: 4, globalPerDay: 60, maxSearches: 5, maxExtractUrls: 8, maxPageChars: 12000, maxConcurrent: 2 };
+export const LIMITS = { perIpPerHour: 4, globalPerDay: 60, maxSearches: 5, maxExtractUrls: 8, maxPageChars: 9000, maxConcurrent: 2 };
 let running = 0;
 
 export function checkRate(ip: string): { ok: true } | { ok: false; error: string } {

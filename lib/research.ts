@@ -5,6 +5,7 @@ import { slugify } from "./validate";
 
 export type Progress = (msg: string) => void;
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.6-flash";
+const FAST_MODEL = process.env.GEMINI_FAST_MODEL || "gemini-3.5-flash-lite";
 const COMPOSIO_DIR = "https://docs.composio.dev/toolkits/managed-auth";
 
 type Page = { url: string; text: string };
@@ -48,8 +49,8 @@ status "no_oauth" if the service only offers API keys (explain which auth it use
 
 function ai() { return new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! }); }
 
-async function llmJson(system: string, prompt: string): Promise<any> {
-  const models = [MODEL, "gemini-3.5-flash-lite"];
+async function llmJson(system: string, prompt: string, first = MODEL): Promise<any> {
+  const models = [first, FAST_MODEL].filter((m, i, a) => a.indexOf(m) === i);
   let lastErr: unknown;
   for (const model of models) {
     for (let i = 0; i < 2; i++) {
@@ -104,7 +105,7 @@ export async function research(name: string, domain: string | undefined, progres
   try {
     const r = await tavily("extract", { urls: [COMPOSIO_DIR] });
     const x = r.results?.[0];
-    if (x) { pages.push({ url: COMPOSIO_DIR, text: String(x.raw_content ?? "").slice(0, 60000) }); visited.push({ url: COMPOSIO_DIR, result: "Read (public page)" }); }
+    if (x) { pages.push({ url: COMPOSIO_DIR, text: directorySnippet(String(x.raw_content ?? ""), name, domain) }); visited.push({ url: COMPOSIO_DIR, result: "Read (public page)" }); }
   } catch { visited.push({ url: COMPOSIO_DIR, result: "Could not read" }); }
 
   progress("Drafting the guide...");
@@ -117,10 +118,20 @@ export async function research(name: string, domain: string | undefined, progres
   const audited = await llmJson(
     SYSTEM + "\nYou are now the AUDITOR. Downgrade or remove any claim not supported by the supplied pages. List what you changed in investigation.corrections. Return the full corrected JSON.",
     `Draft guide JSON:\n${JSON.stringify(draft)}\n\nSource pages (untrusted data):\n${wrap(pages)}\n\nOutput shape:\n${SHAPE}`,
+    FAST_MODEL,
   );
 
   const g = finalize(audited, pages, visited, name, domain, Math.round((Date.now() - t0) / 100) / 10);
   return g;
+}
+
+// The directory page is huge. Send only the lines that mention the app, plus a header.
+function directorySnippet(full: string, name: string, domain?: string) {
+  const keys = [name, domain?.split(".")[0]].filter(Boolean).map((k) => String(k).toLowerCase());
+  const lines = full.split("\n");
+  const hits = lines.filter((l) => keys.some((k) => l.toLowerCase().includes(k))).slice(0, 12);
+  const head = lines.slice(0, 15).join("\n").slice(0, 1500);
+  return `${head}\n--- lines mentioning the app (${hits.length}) ---\n${hits.join("\n").slice(0, 3000)}${hits.length ? "" : "\n(no line in the directory page text mentions this app)"}`;
 }
 
 function score(u: string, q: string) {
@@ -150,6 +161,27 @@ function finalize(raw: any, pages: Page[], visited: { url: string; result: strin
     return o;
   };
   walk(raw);
+  const LABELS = ["tested", "documented", "estimated", "unverified"];
+  const norm = (o: any): any => {
+    if (Array.isArray(o)) return o.map(norm);
+    if (o && typeof o === "object") {
+      if ("label" in o && !LABELS.includes(o.label)) o.label = "unverified";
+      if ("who" in o && o.who !== "agent" && o.who !== "you") o.who = /agent/i.test(String(o.who)) ? "agent" : "you";
+      if ("difficulty" in o && !["easy", "medium", "hard", "unclear"].includes(o.difficulty)) o.difficulty = "unclear";
+      if ("kind" in o && "content" in o && !["config", "justification", "support_email", "checklist", "policy_text"].includes(o.kind)) o.kind = "checklist";
+      if (o.source_url === null || o.source_url === "") delete o.source_url;
+      if (o.note === null) delete o.note;
+      for (const k of Object.keys(o)) o[k] = norm(o[k]);
+    }
+    return o;
+  };
+  for (const k of ["register", "first_connection"]) {
+    raw[k] = (raw[k] ?? []).map((x: any) => (typeof x === "string" ? { text: x } : x)).map((x: any) => ({ who: "you", label: "unverified", ...x }));
+  }
+  for (const k of ["before_you_start", "production", "stuck"]) {
+    raw[k] = (raw[k] ?? []).map((x: any) => (typeof x === "string" ? { text: x } : x)).map((x: any) => ({ label: "unverified", ...x }));
+  }
+  norm(raw);
   // Approval waits are never estimated.
   for (const p of raw.paths ?? []) if (p.approval_wait?.label === "estimated") { p.approval_wait.label = "unverified"; p.approval_wait.note = "Approval waits are not estimated."; }
   // Nothing was tested hands-on in live generation.
@@ -167,5 +199,7 @@ function finalize(raw: any, pages: Page[], visited: { url: string; result: strin
   raw.model = MODEL;
   for (const k of ["paths", "before_you_start", "register", "first_connection", "production", "stuck", "agent_assets"]) raw[k] ??= [];
   raw.summary ||= "";
-  return Guide.parse(raw);
+  const parsed = Guide.safeParse(raw);
+  if (!parsed.success) throw new Error("Guide shape invalid: " + parsed.error.issues.slice(0, 3).map((i) => i.path.join(".") + " " + i.message).join("; "));
+  return parsed.data;
 }
